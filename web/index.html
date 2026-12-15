@@ -14,7 +14,40 @@
       <div><h1>조립체에 질문하기</h1><p>도면에서 체결 위치, 설계 근거, 이동 후 간섭을 확인해 보세요.</p></div>
       <div class="counts" id="counts" aria-live="polite">조립체 불러오는 중</div>
     </section>
-    <div class="workspace">
+    <nav class="view-tabs" aria-label="탐색 화면">
+      <button id="view-cad" type="button" aria-pressed="true" aria-controls="workspace">3D 조립체</button>
+      <button id="view-graph" type="button" aria-pressed="false" aria-controls="graph-panel">관계 그래프</button>
+    </nav>
+    <section id="graph-panel" class="card graph-panel" aria-labelledby="graph-title" hidden>
+      <div class="graph-head">
+        <div><h2 id="graph-title">온톨로지 관계 그래프</h2><p>노드를 선택하면 연결된 부품과 포트를 탐색할 수 있어요.</p></div>
+        <label for="graph-filter">관계 유형<select id="graph-filter">
+          <option value="all">전체</option><option value="mechanical">기구</option>
+          <option value="electrical">전기</option><option value="clearance">간격 측정</option>
+          <option value="assembly">조립 계층</option>
+        </select></label>
+      </div>
+      <div class="graph-content">
+        <div class="graph-canvas-side">
+          <div class="graph-scroll">
+            <div id="graph-field" aria-label="관계 노드와 연결선">
+              <canvas id="graph-lines" aria-hidden="true"></canvas>
+              <div id="graph-nodes"></div>
+            </div>
+          </div>
+          <div class="graph-footer">
+            <p id="graph-status" role="status">관계 불러오는 중…</p>
+            <div class="graph-pages"><button id="graph-prev" type="button" aria-label="이전 노드 페이지">‹</button><button id="graph-next" type="button" aria-label="다음 노드 페이지">›</button></div>
+          </div>
+        </div>
+        <aside class="graph-detail" aria-label="선택한 노드의 상세 정보">
+          <div id="graph-inspector"></div>
+          <button id="graph-show-cad" type="button" class="graph-show" disabled>3D에서 선택 부품 보기 ↗</button>
+          <div id="graph-edges"></div>
+        </aside>
+      </div>
+    </section>
+    <div id="workspace" class="workspace">
       <section class="viewer card" aria-label="SPEAR 조립체 3D 뷰어">
         <div class="viewer-head"><h2>조립체</h2><button id="reset" type="button">시점 초기화</button></div>
         <div id="viewport"><p id="viewer-status" role="status">CAD 메시를 불러오는 중…</p></div>

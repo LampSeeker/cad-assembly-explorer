@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { OrbitControls } from "/OrbitControls.js";
+import { createGraph } from "/graph.js";
 
 const byId = id => document.getElementById(id);
 const form = byId("ask");
@@ -229,6 +230,19 @@ async function submit(event) {
 
 form.addEventListener("submit", submit);
 partSelect.addEventListener("change", selectPart);
+createGraph({
+  getPart: () => partSelect.value,
+  labelPart: partName,
+  request: jsonRequest,
+  choosePart(id) {
+    if (!parts[id] || partSelect.value === id) return;
+    partSelect.value = id;
+    if ([...document.querySelectorAll("[data-question]")].some(button => button.dataset.question === question.value)) {
+      question.value = "선택한 부품의 체결 관계는?";
+    }
+    selectPart();
+  }
+});
 for (const button of document.querySelectorAll("[data-question]")) {
   button.addEventListener("click", () => {
     question.value = button.dataset.question;

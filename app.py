@@ -7,12 +7,15 @@ from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 import fcl
 import numpy as np
 from rdflib import Graph, Namespace, RDF, RDFS
 from rdflib.collection import Collection
+
+from graph_store import RelationStore
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "data"
@@ -152,6 +155,7 @@ class Assembly:
             center = obj.getRotation() @ ((lo + hi) / 2) + obj.getTranslation()
             half_extent = np.abs(obj.getRotation()) @ ((hi - lo) / 2)
             self.bounds[name] = (center - half_extent, center + half_extent)
+        self.relations = RelationStore(data / "relations.sqlite3", self.graph)
 
     def collision_object(self, name, dz_mm=0.0):
         pose = self.instances[name]
@@ -313,6 +317,7 @@ def make_handler(assembly):
     routes = {
         "/": (BASE / "web" / "index.html", "text/html; charset=utf-8"),
         "/app.js": (BASE / "web" / "app.js", "text/javascript; charset=utf-8"),
+        "/graph.js": (BASE / "web" / "graph.js", "text/javascript; charset=utf-8"),
         "/style.css": (BASE / "web" / "style.css", "text/css; charset=utf-8"),
         "/three.module.js": (BASE / "node_modules" / "three" / "build" / "three.module.js", "text/javascript"),
         "/three.core.js": (BASE / "node_modules" / "three" / "build" / "three.core.js", "text/javascript"),
@@ -335,7 +340,21 @@ def make_handler(assembly):
             self.send_bytes(status, json.dumps(value, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
         def do_GET(self):
-            if self.path == "/api/parts":
+            url = urlsplit(self.path)
+            if url.path == "/api/graph":
+                params = parse_qs(url.query)
+                try:
+                    key = params.get("node", ["XiaoBoard"])[0]
+                    category = params.get("category", ["all"])[0]
+                    page = int(params.get("page", ["0"])[0])
+                    graph = assembly.relations.neighborhood(key, category, page)
+                    if graph is None:
+                        self.send_json(404, {"error": "그래프에서 노드를 찾을 수 없어."})
+                    else:
+                        self.send_json(200, graph)
+                except ValueError:
+                    self.send_json(400, {"error": "관계 종류나 페이지 번호가 올바르지 않아."})
+            elif self.path == "/api/parts":
                 self.send_json(200, assembly.parts)
             elif self.path == "/api/scene":
                 self.send_bytes(200, assembly.scene_bytes, "application/json", "gzip")

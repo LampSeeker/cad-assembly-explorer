@@ -1,15 +1,23 @@
 import io
 import json
+import shutil
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from app import Assembly, summarize_evidence
+from app import DATA, Assembly, summarize_evidence
 
 
 class DemoTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.assembly = Assembly()
+        temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temporary.cleanup)
+        fixture = Path(temporary.name)
+        for filename in ("ontology.ttl", "scene.json.gz", "passages.json"):
+            shutil.copyfile(DATA / filename, fixture / filename)
+        cls.assembly = Assembly(fixture)
 
     def ask(self, question):
         return self.assembly.answer(question, "XiaoBoard")
@@ -28,6 +36,26 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(answer["mode"], "retrieval")
         self.assertIn("[D01]", answer["answer"])
         self.assertEqual(answer["evidence"][0]["id"], "D01")
+
+    def test_graph_neighborhood_supports_navigation_and_filters(self):
+        store = self.assembly.relations
+        mounting = store.neighborhood("XiaoBoard", "mechanical")
+        self.assertIn("XiaoRetainingRail1", {node["key"] for node in mounting["neighbors"]})
+        self.assertEqual({edge["category"] for edge in mounting["edges"]}, {"mechanical"})
+        port = store.neighborhood("XiaoBoard_D2", "electrical")
+        neighbors = {node["key"] for node in port["neighbors"]}
+        self.assertTrue({"XiaoBoard", "FlightControllerAIO_UART1_T1", "Wire_XIAO_RX"} <= neighbors)
+        wire = store.neighborhood("Wire_XIAO_RX", "electrical")
+        self.assertEqual({node["key"] for node in wire["neighbors"]},
+                         {"XiaoBoard_D2", "FlightControllerAIO_UART1_T1"})
+        clearance = store.neighborhood("XiaoBoard", "clearance")
+        self.assertAlmostEqual(clearance["edges"][0]["distance_mm"], 2.41481948)
+        first = store.neighborhood("SPEAR_Drone", "assembly")
+        second = store.neighborhood("SPEAR_Drone", "assembly", page=1)
+        self.assertGreater(first["total"], first["page_size"])
+        self.assertFalse({node["key"] for node in first["neighbors"]} &
+                         {node["key"] for node in second["neighbors"]})
+        self.assertIsNone(store.neighborhood("Unknown"))
 
     def test_mesh_clearance_moves_and_collision_changes(self):
         answer = self.ask("XIAO를 위로 1 mm 옮기면 상부 커버와 간섭해?")
