@@ -67,3 +67,18 @@ details{margin-top:12px;font-size:.82rem}summary{cursor:pointer;color:#dce8f1;pa
 .fault-transport input[type="range"]{width:100%;margin:0;accent-color:#ff6666}
 .fault-transport .meta{grid-column:1/-1;margin:0}
 .simulation-states{display:grid;gap:4px;padding-left:1.25rem;font-size:.8rem}
+@media(min-width:881px) and (min-height:560px){
+  body:has(#workspace:not([hidden])){display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+  main:has(> #workspace:not([hidden])){
+    display:grid;
+    grid-template-rows:auto auto minmax(0,1fr);
+    width:100%;
+    min-height:0;
+    margin:0 auto;
+    padding-block:clamp(16px,3vh,38px);
+  }
+  #workspace{min-height:0;align-items:stretch}
+  #workspace .viewer{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0}
+  #workspace #viewport{height:auto;min-height:0}
+  #workspace .query{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+}
