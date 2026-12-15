@@ -1,8 +1,8 @@
-# SPEAR Spatial RAG
+# CAD Assembly Explorer
 
-SPEAR 조립체의 3D 형상, 부품 관계, 설계 기록을 연결해 **설계 변경과 고장 영향 검토**를 지원하는 로컬 웹 애플리케이션입니다. 같은 부품을 기준으로 이동 후 간격을 계산하고, 체결과 배선을 추적하며, 고장 시 영향을 받는 기능을 확인할 수 있습니다.
+CAD 조립체의 3D 형상, 부품 관계, 설계 기록을 연결해 **설계 변경과 고장 영향 검토**를 지원하는 로컬 웹 애플리케이션입니다. 같은 부품을 기준으로 이동 후 간격을 계산하고, 체결과 배선을 추적하며, 고장 시 영향을 받는 기능을 확인할 수 있습니다.
 
-저장소에는 FreeCAD에서 추출한 부품 69개와 고유 메시 62개가 포함되어 있습니다. 제공된 데이터로 실행할 때는 FreeCAD를 설치할 필요가 없습니다.
+**SPEAR는 시연용 조립체입니다.** 저장소에는 이 도면에서 추출한 부품 69개와 고유 메시 62개가 포함되어 있습니다. 제공된 데이터로 실행할 때는 FreeCAD를 설치할 필요가 없습니다.
 
 ![AIO 5V 상실이 XIAO로 전파되는 단계에서 AIO와 XIAO가 붉게 표시된 3D 뷰어](docs/fault-playback.png)
 
@@ -25,8 +25,8 @@ XIAO를 Z축 방향으로 **+1 mm** 이동시킨 예제에서 상부 커버와�
 **검증 환경**은 Windows, Python 3.13, Node.js 22, Chrome입니다. 저장소를 복제한 뒤 루트 디렉터리에서 실행합니다.
 
 ```powershell
-git clone https://github.com/LampSeeker/spear-spatial-rag.git
-cd spear-spatial-rag
+git clone https://github.com/LampSeeker/cad-assembly-explorer.git
+cd cad-assembly-explorer
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 npm ci
@@ -53,7 +53,13 @@ npm ci
 | [`shape_index.py`](shape_index.py) | 메시의 표면 특징으로 35차원 벡터를 만들고 SQLite의 sqlite-vec로 유사 형상을 검색합니다. |
 | [`data/faults.ttl`](data/faults.ttl), [`fault_simulation.py`](fault_simulation.py) | 고장 시나리오와 기능 의존성을 정의하고, NASA fmdtools로 지정한 단계에 고장을 주입해 상태를 계산합니다. |
 
-## FreeCAD 스냅샷 갱신
+## 다른 조립체 적용 범위
+
+형상 비교, 메시 간격 계산, RDF 관계 조회, 고장 전파 계산은 각각 메시·배치 데이터와 관계 모델을 입력으로 사용합니다. 다른 조립체에도 같은 분석 방식을 적용하려면 모델의 부품 ID에 맞춰 메시와 배치, 체결·배선 관계, 필요한 설계 기록과 고장 규칙을 준비해야 합니다.
+
+현재 빠른 시작, FreeCAD 내보내기 스크립트의 조립체 루트, 기본 질문과 고장 시나리오는 SPEAR 예제에 맞춰져 있습니다. 새 조립체를 바로 열려면 이 설정을 프로젝트별로 분리하고 CAD·관계 데이터 가져오기 경로를 추가해야 합니다.
+
+## FreeCAD 예제 스냅샷 갱신
 
 FreeCAD에서 SPEAR 도면을 연 뒤 Python 콘솔에서 아래 코드를 실행합니다. 예시 경로는 저장소의 실제 경로로 변경합니다.
 
@@ -61,7 +67,7 @@ FreeCAD에서 SPEAR 도면을 연 뒤 Python 콘솔에서 아래 코드를 실�
 from pathlib import Path
 from runpy import run_path
 
-project = Path(r"C:/path/to/spear-spatial-rag")
+project = Path(r"C:/path/to/cad-assembly-explorer")
 run_path(str(project / "export_freecad.py"))["export"](project)
 ```
 

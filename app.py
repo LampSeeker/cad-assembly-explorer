@@ -435,13 +435,13 @@ def make_handler(assembly):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Local SPEAR CAD knowledge explorer")
+    parser = argparse.ArgumentParser(description="CAD Assembly Explorer")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--ollama-model", help="Installed local Ollama model for grounded answers")
     args = parser.parse_args()
     assembly = Assembly(ollama_model=args.ollama_model)
     with ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(assembly)) as server:
-        print(f"SPEAR CAD Explorer: http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"CAD Assembly Explorer: http://127.0.0.1:{server.server_port}", flush=True)
         server.serve_forever()
 
 
