@@ -2,3 +2,4 @@
 node_modules/
 __pycache__/
 data/relations.sqlite3*
+data/shapes.sqlite3*

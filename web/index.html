@@ -66,6 +66,13 @@
           <button id="submit" type="submit">질의 실행 <span aria-hidden="true">↗</span></button>
         </form>
         <div id="result" aria-live="polite" aria-busy="true"><p>조회 준비 중…</p></div>
+        <form id="shape-search" class="shape-search">
+          <h2>비슷한 3D 형상 찾기</h2>
+          <p class="meta">기준 부품의 CAD 메시를 비교해.</p>
+          <label for="shape-size"><input id="shape-size" type="checkbox"> 표면 크기도 비슷한 부품만</label>
+          <button id="shape-submit" type="submit">형상 검색</button>
+          <div id="shape-results" aria-live="polite"></div>
+        </form>
       </section>
     </div>
   </main>

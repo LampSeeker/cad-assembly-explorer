@@ -37,6 +37,19 @@ class DemoTest(unittest.TestCase):
         self.assertIn("[D01]", answer["answer"])
         self.assertEqual(answer["evidence"][0]["id"], "D01")
 
+    def test_shape_search_finds_arms_and_shared_fastener_occurrences(self):
+        arm = self.assembly.shapes.search("PLayoutStoredArm1", similar_size=True)
+        self.assertEqual(
+            {match["parts"][0] for match in arm["matches"][:3]},
+            {"PLayoutStoredArm2", "PLayoutStoredArm3", "PLayoutStoredArm4"},
+        )
+        for match in arm["matches"]:
+            self.assertLessEqual(abs(match["scale_mm"] / arm["scale_mm"] - 1), .25)
+            self.assertNotIn("PLayoutStoredArm1", match["parts"])
+        screw = self.assembly.shapes.search("XiaoRearMountScrew1")
+        self.assertIn("XiaoRearMountScrew2", screw["shared_mesh"])
+        self.assertTrue(all("XiaoRearMountScrew2" not in match["parts"] for match in screw["matches"]))
+
     def test_graph_neighborhood_supports_navigation_and_filters(self):
         store = self.assembly.relations
         mounting = store.neighborhood("XiaoBoard", "mechanical")

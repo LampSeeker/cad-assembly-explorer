@@ -174,13 +174,13 @@ export function createGraph({ getPart, labelPart, choosePart, request }) {
     }
   }
 
-  function openGraph() {
+  function openGraph(key) {
     byId("workspace").hidden = true;
     graphPanel.hidden = false;
     cadTab.setAttribute("aria-pressed", "false");
     graphTab.setAttribute("aria-pressed", "true");
     const part = getPart();
-    load(lastPart === part && data ? data.center.key : part);
+    load(key ?? (lastPart === part && data ? data.center.key : part));
   }
   function openCad() {
     graphPanel.hidden = true;
@@ -189,7 +189,7 @@ export function createGraph({ getPart, labelPart, choosePart, request }) {
     graphTab.setAttribute("aria-pressed", "false");
   }
 
-  graphTab.addEventListener("click", openGraph);
+  graphTab.addEventListener("click", () => openGraph());
   cadTab.addEventListener("click", openCad);
   showCad.addEventListener("click", () => {
     if (!data?.center.part) return;
@@ -201,4 +201,5 @@ export function createGraph({ getPart, labelPart, choosePart, request }) {
   previous.addEventListener("click", () => { if (data && data.page) load(data.center.key, data.page - 1); });
   next.addEventListener("click", () => { if (data) load(data.center.key, data.page + 1); });
   new ResizeObserver(draw).observe(field);
+  return { openGraph };
 }

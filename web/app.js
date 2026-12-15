@@ -230,17 +230,66 @@ async function submit(event) {
 
 form.addEventListener("submit", submit);
 partSelect.addEventListener("change", selectPart);
-createGraph({
+function choosePart(id) {
+  if (!parts[id] || partSelect.value === id) return;
+  partSelect.value = id;
+  if ([...document.querySelectorAll("[data-question]")].some(button => button.dataset.question === question.value)) {
+    question.value = "선택한 부품의 체결 관계는?";
+  }
+  selectPart();
+}
+
+const relationGraph = createGraph({
   getPart: () => partSelect.value,
   labelPart: partName,
   request: jsonRequest,
-  choosePart(id) {
-    if (!parts[id] || partSelect.value === id) return;
-    partSelect.value = id;
-    if ([...document.querySelectorAll("[data-question]")].some(button => button.dataset.question === question.value)) {
-      question.value = "선택한 부품의 체결 관계는?";
+  choosePart
+});
+
+function shapeRow(ids, title) {
+  const row = element("div", "", "shape-match");
+  row.append(element("strong", title));
+  for (const id of ids) {
+    const controls = element("div", "", "shape-actions");
+    const select = element("button", partName(id));
+    select.type = "button";
+    select.addEventListener("click", () => choosePart(id));
+    const graph = element("button", "관계");
+    graph.type = "button";
+    graph.setAttribute("aria-label", partName(id) + " 관계 그래프");
+    graph.addEventListener("click", () => {
+      choosePart(id);
+      relationGraph.openGraph(id);
+    });
+    controls.append(select, graph);
+    row.append(controls);
+  }
+  return row;
+}
+
+byId("shape-search").addEventListener("submit", async event => {
+  event.preventDefault();
+  const output = byId("shape-results");
+  const button = byId("shape-submit");
+  const params = new URLSearchParams({
+    part: partSelect.value,
+    size: byId("shape-size").checked ? "similar" : "any"
+  });
+  button.disabled = true;
+  output.textContent = "형상 벡터 검색 중…";
+  try {
+    const data = await jsonRequest("/api/shapes?" + params);
+    output.replaceChildren(element("p", "검색 기준 · " + partName(data.part), "meta"));
+    if (data.shared_mesh.length) output.append(shapeRow(data.shared_mesh, "같은 메시를 쓰는 배치"));
+    for (const match of data.matches) {
+      output.append(shapeRow(match.parts, "벡터 거리 " + match.distance.toFixed(3) +
+        " · 표면 반경 RMS " + match.scale_mm.toFixed(1) + " mm"));
     }
-    selectPart();
+    if (!data.matches.length) output.append(element("p", "조건에 맞는 다른 형상이 없어.", "meta"));
+  } catch (error) {
+    output.replaceChildren(element("p", error.message, "error"));
+  } finally {
+    button.disabled = false;
   }
 });
 for (const button of document.querySelectorAll("[data-question]")) {

@@ -16,6 +16,7 @@ from rdflib import Graph, Namespace, RDF, RDFS
 from rdflib.collection import Collection
 
 from graph_store import RelationStore
+from shape_index import ShapeIndex
 
 BASE = Path(__file__).resolve().parent
 DATA = BASE / "data"
@@ -156,6 +157,7 @@ class Assembly:
             half_extent = np.abs(obj.getRotation()) @ ((hi - lo) / 2)
             self.bounds[name] = (center - half_extent, center + half_extent)
         self.relations = RelationStore(data / "relations.sqlite3", self.graph)
+        self.shapes = ShapeIndex(data / "shapes.sqlite3", self.scene)
 
     def collision_object(self, name, dz_mm=0.0):
         pose = self.instances[name]
@@ -356,6 +358,16 @@ def make_handler(assembly):
                     self.send_json(400, {"error": "관계 종류나 페이지 번호가 올바르지 않아."})
             elif self.path == "/api/parts":
                 self.send_json(200, assembly.parts)
+            elif url.path == "/api/shapes":
+                params = parse_qs(url.query)
+                part = params.get("part", [""])[0]
+                mode = params.get("size", ["any"])[0]
+                if part not in assembly.parts:
+                    self.send_json(404, {"error": "형상을 검색할 부품을 찾을 수 없어."})
+                elif mode not in ("any", "similar"):
+                    self.send_json(400, {"error": "크기 필터를 확인해줘."})
+                else:
+                    self.send_json(200, assembly.shapes.search(part, similar_size=mode == "similar"))
             elif self.path == "/api/scene":
                 self.send_bytes(200, assembly.scene_bytes, "application/json", "gzip")
             elif self.path in routes:

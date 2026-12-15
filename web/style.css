@@ -54,3 +54,10 @@ details{margin-top:12px;font-size:.82rem}summary{cursor:pointer;color:#dce8f1;pa
 .graph-edge small{display:block;color:#aabdce;font-size:.69rem}.graph-edge button{display:block;text-align:left;background:none;border:0;color:#e6f3fa;padding:1px 0;font-size:.8rem;overflow-wrap:anywhere}.graph-edge button:hover{text-decoration:underline}.graph-edge .graph-via{font-size:.7rem;color:#b7e5e1}
 @media(max-width:760px){.graph-content{grid-template-columns:1fr}.graph-detail{border-left:0;border-top:1px solid var(--line);max-height:none}.graph-head{align-items:start}.graph-node{padding:5px 6px}.graph-node strong{font-size:.69rem}}
 @media(max-width:390px){.graph-head{padding:10px}.graph-head label{min-width:95px}.graph-footer{padding:8px 10px}}
+.shape-search{border-top:1px solid var(--line)}
+.shape-search h2{font-size:1rem}
+.shape-search label{display:flex;align-items:center;gap:7px}
+.shape-search button{border:1px solid #507a82;border-radius:5px;background:#233f45;color:#d8faf7;padding:6px 9px}
+.shape-match{border-top:1px solid var(--line);padding:8px 0;font-size:.78rem}
+.shape-actions{display:flex;gap:7px;margin-top:5px}
+.shape-actions button:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
