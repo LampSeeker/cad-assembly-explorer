@@ -73,6 +73,10 @@
           <select id="fault-scenario" required></select>
           <button id="fault-submit" type="submit" disabled>영향 경로 보기</button>
           <div id="fault-results" aria-live="polite"></div>
+          <label for="fault-step">고장 주입 단계</label>
+          <input id="fault-step" type="number" min="1" max="30" value="5" required>
+          <button id="fault-simulate" type="button" disabled>시간 시뮬레이션 실행</button>
+          <div id="fault-timeline"></div>
         </form>
         <form id="shape-search" class="shape-search">
           <h2>비슷한 3D 형상 찾기</h2>

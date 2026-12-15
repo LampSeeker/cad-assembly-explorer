@@ -61,3 +61,7 @@ details{margin-top:12px;font-size:.82rem}summary{cursor:pointer;color:#dce8f1;pa
 .shape-match{border-top:1px solid var(--line);padding:8px 0;font-size:.78rem}
 .shape-actions{display:flex;gap:7px;margin-top:5px}
 .shape-actions button:first-child{flex:1;text-align:left;min-width:0;overflow-wrap:anywhere}
+#fault-step{width:6rem;padding:6px 8px;border:1px solid #476873;border-radius:5px;background:#152631;color:#e7f4f5}
+#fault-timeline input[type="range"]{width:100%;margin:8px 0 0;accent-color:#75d7c2}
+#fault-timeline button{margin-top:8px}
+.simulation-states{display:grid;gap:4px;padding-left:1.25rem;font-size:.8rem}

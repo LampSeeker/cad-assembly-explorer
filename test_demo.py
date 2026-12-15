@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from app import DATA, Assembly, summarize_evidence
+from fault_simulation import simulate_fault
 
 
 class DemoTest(unittest.TestCase):
@@ -36,6 +37,21 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(answer["mode"], "retrieval")
         self.assertIn("[D01]", answer["answer"])
         self.assertEqual(answer["evidence"][0]["id"], "D01")
+
+    def test_fmdtools_timeline_respects_injection_step_and_dependency_order(self):
+        analysis = self.assembly.faults
+        for scenario in analysis.scenarios:
+            with self.subTest(scenario=scenario):
+                frames = simulate_fault(analysis, scenario, 5)["frames"]
+                self.assertFalse(frames[4]["source_failed"])
+                self.assertTrue(frames[5]["source_failed"])
+                self.assertEqual(frames[5]["failed"], [])
+                self.assertEqual(set(frames[-1]["failed"]),
+                                 {row["id"] for row in analysis.run(scenario)["impacts"]})
+        frames = simulate_fault(analysis, "Aio5vLost", 2)["frames"]
+        self.assertEqual(frames[3]["failed"], ["XiaoPower"])
+        self.assertNotIn("MspExchange", frames[4]["failed"])
+        self.assertIn("MspExchange", frames[5]["failed"])
 
     def test_fault_propagates_only_through_declared_function_dependencies(self):
         power = self.ask("AIO의 5V 출력이 끊기면 어떤 기능에 영향을 줘?")

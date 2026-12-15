@@ -277,23 +277,112 @@ function showFault(data, output) {
 
 const faultPicker = byId("fault-scenario");
 const faultButton = byId("fault-submit");
+const simulateButton = byId("fault-simulate");
+const timelineOutput = byId("fault-timeline");
+let stopPlayback = () => {};
+
+function renderTimeline(data) {
+  const { frames, functions, fault_step } = data.timeline;
+  const summary = element("p", "", "meta");
+  const slider = element("input");
+  slider.type = "range";
+  slider.min = 0;
+  slider.max = frames.length - 1;
+  slider.value = 0;
+  slider.setAttribute("aria-label", "시뮬레이션 단계");
+  const play = element("button", "재생");
+  play.type = "button";
+  const states = element("ul", "", "simulation-states");
+  let timer;
+  stopPlayback = () => {
+    clearInterval(timer);
+    timer = undefined;
+    play.textContent = "재생";
+  };
+
+  function seek(index) {
+    slider.value = index;
+    const frame = frames[index];
+    const failed = new Set(frame.failed);
+    summary.textContent = frame.step + " / " + frames.at(-1).step + " 단계 · " +
+      (frame.source_failed ? "고장 주입됨" : "고장 주입 전");
+    states.replaceChildren(...functions.map(fn => {
+      const item = element("li", fn.label + " · " + (failed.has(fn.id) ? "영향 있음" : "정상"));
+      item.classList.toggle("conflict", failed.has(fn.id));
+      return item;
+    }));
+    const affected = data.impacts.filter(impact => failed.has(impact.id)).flatMap(impact => impact.parts);
+    view?.apply(data.source_part, [...new Set(affected)]);
+  }
+
+  slider.addEventListener("input", () => {
+    stopPlayback();
+    seek(Number(slider.value));
+  });
+  play.addEventListener("click", () => {
+    if (timer !== undefined) {
+      stopPlayback();
+      return;
+    }
+    if (Number(slider.value) === frames.length - 1) seek(0);
+    play.textContent = "일시 정지";
+    timer = setInterval(() => {
+      const next = Number(slider.value) + 1;
+      seek(next);
+      if (next === frames.length - 1) stopPlayback();
+    }, 650);
+  });
+  timelineOutput.replaceChildren(
+    element("h3", "fmdtools 고장 시뮬레이션"),
+    element("p", fault_step + "단계에서 고장 주입 · 의존 관계 하나당 모델 단계 하나를 가정해. 단계는 실측 시간이 아니야.", "meta"),
+    play, slider, summary, states
+  );
+  seek(0);
+}
+
+faultPicker.addEventListener("change", () => {
+  stopPlayback();
+  timelineOutput.replaceChildren();
+  byId("fault-results").replaceChildren();
+});
+partSelect.addEventListener("change", () => stopPlayback());
+byId("view-graph").addEventListener("click", () => stopPlayback());
+byId("fault-results").addEventListener("click", () => stopPlayback());
+form.addEventListener("submit", () => stopPlayback());
+byId("shape-search").addEventListener("submit", () => stopPlayback());
 jsonRequest("/api/faults").then(options => {
   faultPicker.replaceChildren(...options.map(scenario => new Option(scenario.label, scenario.id)));
   faultButton.disabled = false;
+  simulateButton.disabled = false;
 }).catch(error => { byId("fault-results").textContent = error.message; });
-byId("fault-form").addEventListener("submit", async event => {
-  event.preventDefault();
+async function runFault(simulate) {
   const output = byId("fault-results");
+  const step = byId("fault-step");
+  if (simulate && !step.reportValidity()) return;
+  stopPlayback();
+  timelineOutput.replaceChildren();
+  faultPicker.disabled = true;
   faultButton.disabled = true;
+  simulateButton.disabled = true;
   try {
     const params = new URLSearchParams({ scenario: faultPicker.value });
-    showFault(await jsonRequest("/api/faults?" + params), output);
+    if (simulate) params.set("step", step.value);
+    const data = await jsonRequest("/api/faults?" + params);
+    showFault(data, output);
+    if (data.timeline) renderTimeline(data);
   } catch (error) {
     output.textContent = error.message;
   } finally {
+    faultPicker.disabled = false;
     faultButton.disabled = false;
+    simulateButton.disabled = false;
   }
+}
+byId("fault-form").addEventListener("submit", event => {
+  event.preventDefault();
+  runFault(false);
 });
+simulateButton.addEventListener("click", () => runFault(true));
 
 function shapeRow(ids, title) {
   const row = element("div", "", "shape-match");

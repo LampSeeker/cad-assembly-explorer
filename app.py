@@ -17,6 +17,7 @@ from rdflib.collection import Collection
 
 from graph_store import RelationStore
 from fault_analysis import FaultAnalysis
+from fault_simulation import simulate_fault
 from shape_index import ShapeIndex
 
 BASE = Path(__file__).resolve().parent
@@ -356,13 +357,24 @@ def make_handler(assembly):
         def do_GET(self):
             url = urlsplit(self.path)
             if url.path == "/api/faults":
-                scenario = parse_qs(url.query).get("scenario", [""])[0]
+                params = parse_qs(url.query, keep_blank_values=True)
+                scenario = params.get("scenario", [""])[0]
                 if not scenario:
                     self.send_json(200, assembly.faults.options())
                 elif scenario not in assembly.faults.scenarios:
                     self.send_json(404, {"error": "등록된 고장 시나리오가 아니야."})
                 else:
-                    self.send_json(200, assembly.faults.run(scenario))
+                    result = assembly.faults.run(scenario)
+                    if "step" in params:
+                        try:
+                            step = int(params["step"][0])
+                            if not 1 <= step <= 30:
+                                raise ValueError()
+                        except ValueError:
+                            self.send_json(400, {"error": "고장 주입 단계는 1~30 사이의 정수로 입력해줘."})
+                            return
+                        result["timeline"] = simulate_fault(assembly.faults, scenario, step)
+                    self.send_json(200, result)
             elif url.path == "/api/graph":
                 params = parse_qs(url.query)
                 try:
