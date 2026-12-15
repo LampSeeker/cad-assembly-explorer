@@ -4,12 +4,14 @@ const labels = {
   electrical: "전기",
   clearance: "간격 측정",
   assembly: "조립 계층",
+  dependency: "기능 의존성",
 };
 const palette = {
   mechanical: "#f3b38a",
   electrical: "#8edbdf",
   clearance: "#baadfc",
   assembly: "#8ba6bd",
+  dependency: "#e7cd84",
 };
 const evidenceLabels = {
   CADGeometry: "FreeCAD 형상 측정",
@@ -17,6 +19,8 @@ const evidenceLabels = {
   DesignIntent: "설계 의도",
   parentAssembly: "CAD 조립 구조",
   portOf: "온톨로지 포트 정의",
+  requires: "기능 의존 모델",
+  implementedBy: "기능 담당 부품",
 };
 
 function element(tag, value, cssClass) {
@@ -174,12 +178,13 @@ export function createGraph({ getPart, labelPart, choosePart, request }) {
     }
   }
 
-  function openGraph(key) {
+  function openGraph(key, category) {
     byId("workspace").hidden = true;
     graphPanel.hidden = false;
     cadTab.setAttribute("aria-pressed", "false");
     graphTab.setAttribute("aria-pressed", "true");
     const part = getPart();
+    if (category) filter.value = category;
     load(key ?? (lastPart === part && data ? data.center.key : part));
   }
   function openCad() {

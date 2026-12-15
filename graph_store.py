@@ -5,7 +5,7 @@ from contextlib import closing
 from rdflib import Namespace, RDF, RDFS
 
 S = Namespace("urn:spear:cad:ontology:")
-CATEGORIES = ("all", "mechanical", "electrical", "clearance", "assembly")
+CATEGORIES = ("all", "mechanical", "electrical", "clearance", "assembly", "dependency")
 PAGE_SIZE = 10
 OCCURRENCE_TYPES = {
     "CircuitBoard": "기판",
@@ -29,7 +29,8 @@ class RelationStore:
         self.path = path
         nodes = {}
         for node_type, kind, label in ((S.Assembly, "assembly", "조립체"),
-                                       (S.Occurrence, "part", "부품"), (S.Port, "port", "포트")):
+                                       (S.Occurrence, "part", "부품"), (S.Port, "port", "포트"),
+                                       (S.Function, "function", "기능")):
             for node in graph.subjects(RDF.type, node_type):
                 key = str(node).rsplit(":", 1)[-1]
                 name = str(graph.value(node, RDFS.label, default=key))
@@ -69,10 +70,14 @@ class RelationStore:
                             ])
 
         for predicate, label, category in ((S.parentAssembly, "상위 조립체", "assembly"),
-                                            (S.portOf, "소속 부품", "electrical")):
+                                            (S.portOf, "소속 부품", "electrical"),
+                                            (S.implementedBy, "기능 담당", "dependency")):
             for child, parent in graph.subject_objects(predicate):
-                edges.append((f"{child}#{predicate}", str(child), str(parent), category, label,
+                edges.append((f"{child}#{predicate}:{parent}", str(child), str(parent), category, label,
                               str(predicate), "{}"))
+        for dependent, prerequisite in graph.subject_objects(S.requires):
+            edges.append((f"{dependent}#requires:{prerequisite}", str(prerequisite), str(dependent),
+                          "dependency", "필수 의존성", str(S.requires), "{}"))
 
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("PRAGMA foreign_keys = ON")

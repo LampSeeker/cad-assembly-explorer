@@ -16,6 +16,7 @@ from rdflib import Graph, Namespace, RDF, RDFS
 from rdflib.collection import Collection
 
 from graph_store import RelationStore
+from fault_analysis import FaultAnalysis
 from shape_index import ShapeIndex
 
 BASE = Path(__file__).resolve().parent
@@ -114,6 +115,8 @@ class Assembly:
     def __init__(self, data=DATA, ollama_model=None):
         self.ollama_model = ollama_model
         self.graph = Graph().parse(data / "ontology.ttl", format="turtle")
+        self.graph.parse(data / "faults.ttl", format="turtle")
+        self.faults = FaultAnalysis(self.graph)
         self.scene_bytes = (data / "scene.json.gz").read_bytes()
         self.scene = json.loads(gzip.decompress(self.scene_bytes))
         self.instances = self.scene["occurrences"]
@@ -276,6 +279,14 @@ class Assembly:
         names = self.mentioned_parts(question)
         part = names[0] if names else selected
         lowered = question.lower()
+        if re.search(r"고장|단선|끊|상실|출력.*꺼|(?:전원|신호).*차단|(?:카메라|케이블).*분리|fault|fail", lowered):
+            scenario = self.faults.match(lowered)
+            if scenario:
+                impact = self.faults.run(scenario)
+                return {"mode": "fault", "part": impact["source_part"], "fault": impact,
+                        "evidence": [], "highlight": sorted({p for row in impact["impacts"] for p in row["parts"]})}
+            return {"mode": "fault", "part": part, "highlight": [part], "evidence": [],
+                    "answer": "분석할 고장을 특정할 수 없어. 아래 고장 영향 분석에서 시나리오를 선택해줘."}
         spatial = re.search(r"간섭|거리|간격|이동|옮기|내리|올리|collision|clearance|move", lowered)
         reasoning = re.search(r"왜|근거|기록|이유|why|source|rationale", lowered)
         electrical = re.search(r"핀|배선|연결|uart|전기|포트|wire|connect", lowered)
@@ -325,6 +336,7 @@ def make_handler(assembly):
         "/three.core.js": (BASE / "node_modules" / "three" / "build" / "three.core.js", "text/javascript"),
         "/OrbitControls.js": (BASE / "node_modules" / "three" / "examples" / "jsm" / "controls" / "OrbitControls.js", "text/javascript"),
         "/ontology.ttl": (DATA / "ontology.ttl", "text/turtle; charset=utf-8"),
+        "/faults.ttl": (DATA / "faults.ttl", "text/turtle; charset=utf-8"),
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -343,7 +355,15 @@ def make_handler(assembly):
 
         def do_GET(self):
             url = urlsplit(self.path)
-            if url.path == "/api/graph":
+            if url.path == "/api/faults":
+                scenario = parse_qs(url.query).get("scenario", [""])[0]
+                if not scenario:
+                    self.send_json(200, assembly.faults.options())
+                elif scenario not in assembly.faults.scenarios:
+                    self.send_json(404, {"error": "등록된 고장 시나리오가 아니야."})
+                else:
+                    self.send_json(200, assembly.faults.run(scenario))
+            elif url.path == "/api/graph":
                 params = parse_qs(url.query)
                 try:
                     key = params.get("node", ["XiaoBoard"])[0]

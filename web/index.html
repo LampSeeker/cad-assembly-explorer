@@ -25,6 +25,7 @@
           <option value="all">전체</option><option value="mechanical">기구</option>
           <option value="electrical">전기</option><option value="clearance">간격 측정</option>
           <option value="assembly">조립 계층</option>
+          <option value="dependency">기능 의존성</option>
         </select></label>
       </div>
       <div class="graph-content">
@@ -66,6 +67,13 @@
           <button id="submit" type="submit">질의 실행 <span aria-hidden="true">↗</span></button>
         </form>
         <div id="result" aria-live="polite" aria-busy="true"><p>조회 준비 중…</p></div>
+        <form id="fault-form" class="shape-search">
+          <h2>고장 영향 분석</h2>
+          <label for="fault-scenario">고장 시나리오</label>
+          <select id="fault-scenario" required></select>
+          <button id="fault-submit" type="submit" disabled>영향 경로 보기</button>
+          <div id="fault-results" aria-live="polite"></div>
+        </form>
         <form id="shape-search" class="shape-search">
           <h2>비슷한 3D 형상 찾기</h2>
           <p class="meta">기준 부품의 CAD 메시를 비교해.</p>

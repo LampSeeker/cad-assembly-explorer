@@ -155,6 +155,10 @@ function selectPart() {
 }
 
 function render(data) {
+  if (data.fault) {
+    showFault(data.fault, result);
+    return;
+  }
   const labels = { spatial: "FCL 형상 계산", ontology: "온톨로지 조회", retrieval: "설계 기록 검색" };
   result.replaceChildren(element("h2", labels[data.mode]), element("p", data.answer, "answer"));
   if (data.scope) result.append(element("p", data.scope, "meta"));
@@ -244,6 +248,51 @@ const relationGraph = createGraph({
   labelPart: partName,
   request: jsonRequest,
   choosePart
+});
+
+function showFault(data, output) {
+  output.replaceChildren(element("h3", data.label), element("p", data.assumption, "meta"));
+  output.append(element("p", "모델상 영향 기능 " + data.impacts.length + "개", "meta"));
+  const source = element("button", "고장 시작점 그래프");
+  source.type = "button";
+  source.addEventListener("click", () => relationGraph.openGraph(data.source_id, "dependency"));
+  output.append(source);
+  for (const impact of data.impacts) {
+    const row = element("div", "", "shape-match");
+    row.append(element("strong", impact.level + " · " + impact.label),
+      element("p", impact.path.join(" → "), "meta"));
+    if (impact.evidence.length) {
+      row.append(element("p", "CAD 관계 근거 · " + impact.evidence.map(uri => uri.split(":").at(-1)).join(", "), "meta"));
+    }
+    const graph = element("button", "기능 그래프");
+    graph.type = "button";
+    graph.setAttribute("aria-label", impact.label + " 기능 그래프");
+    graph.addEventListener("click", () => relationGraph.openGraph(impact.id, "dependency"));
+    row.append(graph);
+    output.append(row);
+  }
+  choosePart(data.source_part);
+  view?.apply(data.source_part, [...new Set(data.impacts.flatMap(impact => impact.parts))]);
+}
+
+const faultPicker = byId("fault-scenario");
+const faultButton = byId("fault-submit");
+jsonRequest("/api/faults").then(options => {
+  faultPicker.replaceChildren(...options.map(scenario => new Option(scenario.label, scenario.id)));
+  faultButton.disabled = false;
+}).catch(error => { byId("fault-results").textContent = error.message; });
+byId("fault-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const output = byId("fault-results");
+  faultButton.disabled = true;
+  try {
+    const params = new URLSearchParams({ scenario: faultPicker.value });
+    showFault(await jsonRequest("/api/faults?" + params), output);
+  } catch (error) {
+    output.textContent = error.message;
+  } finally {
+    faultButton.disabled = false;
+  }
 });
 
 function shapeRow(ids, title) {

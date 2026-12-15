@@ -15,7 +15,7 @@ class DemoTest(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temporary.cleanup)
         fixture = Path(temporary.name)
-        for filename in ("ontology.ttl", "scene.json.gz", "passages.json"):
+        for filename in ("ontology.ttl", "faults.ttl", "scene.json.gz", "passages.json"):
             shutil.copyfile(DATA / filename, fixture / filename)
         cls.assembly = Assembly(fixture)
 
@@ -36,6 +36,19 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(answer["mode"], "retrieval")
         self.assertIn("[D01]", answer["answer"])
         self.assertEqual(answer["evidence"][0]["id"], "D01")
+
+    def test_fault_propagates_only_through_declared_function_dependencies(self):
+        power = self.ask("AIO의 5V 출력이 끊기면 어떤 기능에 영향을 줘?")
+        self.assertEqual(power["mode"], "fault")
+        self.assertEqual(
+            {impact["id"] for impact in power["fault"]["impacts"]},
+            {"XiaoPower", "XiaoReceive", "XiaoTransmit", "MspExchange"},
+        )
+        rx = self.assembly.faults.run("UartRxOpen")
+        self.assertEqual([row["id"] for row in rx["impacts"]], ["XiaoReceive", "MspExchange"])
+        self.assertEqual(len(rx["impacts"][1]["path"]), 3)
+        graph = self.assembly.relations.neighborhood("MspExchange", "dependency")
+        self.assertIn("XiaoReceive", {node["key"] for node in graph["neighbors"]})
 
     def test_shape_search_finds_arms_and_shared_fastener_occurrences(self):
         arm = self.assembly.shapes.search("PLayoutStoredArm1", similar_size=True)

@@ -1,0 +1,56 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix s: <urn:spear:cad:ontology:> .
+@prefix p: <urn:spear:cad:port:> .
+@prefix o: <urn:spear:cad:occurrence:> .
+@prefix r: <urn:spear:cad:relation:> .
+@prefix f: <urn:spear:cad:function:> .
+@prefix fault: <urn:spear:cad:fault:> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+s:Function a rdfs:Class ; rdfs:label "기능" .
+s:FaultScenario a rdfs:Class ; rdfs:label "고장 시나리오" .
+s:requires a rdf:Property ; rdfs:label "기능 의존" .
+s:implementedBy a rdf:Property ; rdfs:label "기능을 담당하는 부품" .
+s:basedOn a rdf:Property ; rdfs:label "근거 관계" .
+s:faultSource a rdf:Property ; rdfs:label "고장 시작점" .
+s:assumption a rdf:Property ; rdfs:label "분석 가정" .
+
+f:XiaoPower a s:Function ; rdfs:label "XIAO 전원 공급" ;
+    s:implementedBy o:XiaoBoard ;
+    s:requires p:FlightControllerAIO_5V , o:Wire_XIAO_5V ; s:basedOn r:r24 .
+
+f:XiaoReceive a s:Function ; rdfs:label "XIAO의 AIO 데이터 수신" ;
+    s:implementedBy o:XiaoBoard ;
+    s:requires f:XiaoPower , p:FlightControllerAIO_UART1_T1 , o:Wire_XIAO_RX ; s:basedOn r:r22 .
+
+f:XiaoTransmit a s:Function ; rdfs:label "XIAO의 AIO 데이터 송신" ;
+    s:implementedBy o:XiaoBoard ;
+    s:requires f:XiaoPower , p:XiaoBoard_D1 , o:Wire_XIAO_TX ; s:basedOn r:r23 .
+
+f:MspExchange a s:Function ; rdfs:label "AIO–XIAO MSP 양방향 통신" ;
+    s:implementedBy o:XiaoBoard , o:FlightControllerAIO ;
+    s:requires f:XiaoReceive , f:XiaoTransmit ; s:basedOn r:r22 , r:r23 .
+
+f:CameraFrames a s:Function ; rdfs:label "Vision AI V2의 카메라 프레임 수신" ;
+    s:implementedBy o:VisionAI_V2_Board ;
+    s:requires o:Cable_Camera_FPC ; s:basedOn r:r21 .
+
+f:LiveCameraInput a s:Function ; rdfs:label "Vision AI V2의 실시간 카메라 영상 분석" ;
+    s:implementedBy o:VisionAI_V2_Board ;
+    s:requires f:CameraFrames ; s:basedOn r:r21 .
+
+fault:Aio5vLost a s:FaultScenario ; rdfs:label "AIO 5V 출력 상실" ;
+    s:faultSource p:FlightControllerAIO_5V ;
+    s:assumption "XIAO가 도면에 표시된 AIO 5V로만 전원을 공급받는 상태를 가정한다." .
+
+fault:UartRxOpen a s:FaultScenario ; rdfs:label "AIO → XIAO UART 배선 단선" ;
+    s:faultSource o:Wire_XIAO_RX ;
+    s:assumption "해당 수신선만 끊기고 전원과 나머지 배선은 정상이라고 가정한다." .
+
+fault:UartTxOpen a s:FaultScenario ; rdfs:label "XIAO → AIO UART 배선 단선" ;
+    s:faultSource o:Wire_XIAO_TX ;
+    s:assumption "해당 송신선만 끊기고 전원과 나머지 배선은 정상이라고 가정한다." .
+
+fault:CameraCableOpen a s:FaultScenario ; rdfs:label "카메라 CSI 케이블 분리" ;
+    s:faultSource o:Cable_Camera_FPC ;
+    s:assumption "Vision AI V2의 이 카메라 입력이 도면에 표시된 CSI 케이블에 의존한다고 가정한다." .
