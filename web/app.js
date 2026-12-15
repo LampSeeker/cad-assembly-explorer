@@ -37,7 +37,8 @@ function buildView(data) {
   const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
   camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  controls.enableDamping = !reducedMotion.matches;
   scene.add(new THREE.HemisphereLight(0xe8f8ff, 0x62758a, 2.9));
   const light = new THREE.DirectionalLight(0xffffff, 2);
   light.position.set(40, -180, 200);
@@ -83,6 +84,19 @@ function buildView(data) {
   selectionBox.material.depthTest = false;
   selectionBox.renderOrder = 2;
   scene.add(selectionBox);
+  const faultColors = new Map();
+  let faultSource;
+  const faultRed = new THREE.Color(0xff3535);
+  const faultGlow = new THREE.Color(0xb21c29);
+
+  function paintFault(object, intensity) {
+    const { material, userData } = object;
+    const selected = userData.id === faultSource;
+    material.color.setHex(selected ? 0x91f7d8 : userData.color).lerp(faultRed, intensity);
+    material.emissive.setHex(selected ? 0x1c513e : 0).lerp(faultGlow, intensity);
+    if (material.transparent) material.opacity = .19 + .33 * intensity;
+    if (selected) selectionBox.material.color.setHex(0x91f7d8).lerp(faultRed, intensity);
+  }
   function reset() {
     const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * .85;
     const horizontal = vertical * camera.aspect;
@@ -126,30 +140,61 @@ function buildView(data) {
     reset();
   }).observe(host);
   renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    for (const [part, transition] of faultColors) {
+      if (transition.from === transition.to) continue;
+      const fraction = Math.min(1, (now - transition.start) / 440);
+      const ease = fraction * fraction * (3 - 2 * fraction);
+      transition.current = THREE.MathUtils.lerp(transition.from, transition.to, ease);
+      paintFault(objects.get(part), transition.current);
+      if (fraction === 1) transition.from = transition.to;
+    }
     controls.update();
     renderer.render(scene, camera);
   });
   byId("reset").addEventListener("click", reset);
   byId("viewer-status").hidden = true;
-  return {
-    apply(id, highlights, delta = 0) {
-      const marked = new Set(highlights);
-      for (const [name, object] of objects) {
-        const { material, userData } = object;
-        object.position.z = userData.z + (name === id ? delta : 0);
-        const selected = name === id;
-        material.color.setHex(selected ? 0x91f7d8 : marked.has(name) ? 0xffb884 : userData.color);
-        material.emissive.setHex(selected ? 0x1c513e : 0);
-        if (material.transparent) material.opacity = marked.has(name) ? .26 : .19;
-      }
-      selectionBox.visible = !shells.has(id);
-      selectionBox.setFromObject(objects.get(id));
-      byId("selection").textContent = partName(id) + (delta ? " · Z " + (delta > 0 ? "+" : "") + delta + " mm" : "");
+  function apply(id, highlights, delta = 0) {
+    faultSource = undefined;
+    faultColors.clear();
+    selectionBox.material.color.setHex(0x91f7d8);
+    const marked = new Set(highlights);
+    for (const [name, object] of objects) {
+      const { material, userData } = object;
+      object.position.z = userData.z + (name === id ? delta : 0);
+      const selected = name === id;
+      material.color.setHex(selected ? 0x91f7d8 : marked.has(name) ? 0xffb884 : userData.color);
+      material.emissive.setHex(selected ? 0x1c513e : 0);
+      if (material.transparent) material.opacity = marked.has(name) ? .26 : .19;
     }
+    selectionBox.visible = !shells.has(id);
+    selectionBox.setFromObject(objects.get(id));
+    byId("selection").textContent = partName(id) + (delta ? " · Z " + (delta > 0 ? "+" : "") + delta + " mm" : "");
+  }
+  return {
+    apply,
+    applyFault(id, affected, animate) {
+      if (faultSource !== id) {
+        apply(id, []);
+        faultSource = id;
+      }
+      const now = performance.now();
+      for (const part of new Set([...faultColors.keys(), ...affected])) {
+        const object = objects.get(part);
+        if (!object) continue;
+        const previous = faultColors.get(part);
+        const to = affected.has(part) ? 1 : 0;
+        if (animate && !reducedMotion.matches && previous?.to === to) continue;
+        const from = animate && !reducedMotion.matches ? previous?.current ?? 0 : to;
+        faultColors.set(part, { from, to, current: from, start: now });
+        paintFault(object, from);
+      }
+    },
   };
 }
 
 function selectPart() {
+  stopPlayback();
   view?.apply(partSelect.value, [partSelect.value]);
   byId("selection").textContent = partName(partSelect.value);
 }
@@ -279,7 +324,16 @@ const faultPicker = byId("fault-scenario");
 const faultButton = byId("fault-submit");
 const simulateButton = byId("fault-simulate");
 const timelineOutput = byId("fault-timeline");
+const timelineControls = byId("fault-transport");
 let stopPlayback = () => {};
+
+function clearTimeline() {
+  stopPlayback();
+  timelineControls.hidden = true;
+  timelineControls.replaceChildren();
+  timelineOutput.replaceChildren();
+  selectPart();
+}
 
 function renderTimeline(data) {
   const { frames, functions, fault_step } = data.timeline;
@@ -300,7 +354,7 @@ function renderTimeline(data) {
     play.textContent = "재생";
   };
 
-  function seek(index) {
+  function seek(index, animate = false) {
     slider.value = index;
     const frame = frames[index];
     const failed = new Set(frame.failed);
@@ -311,8 +365,9 @@ function renderTimeline(data) {
       item.classList.toggle("conflict", failed.has(fn.id));
       return item;
     }));
-    const affected = data.impacts.filter(impact => failed.has(impact.id)).flatMap(impact => impact.parts);
-    view?.apply(data.source_part, [...new Set(affected)]);
+    const affected = new Set(data.impacts.filter(impact => failed.has(impact.id)).flatMap(impact => impact.parts));
+    if (frame.source_failed) affected.add(data.source_part);
+    view?.applyFault(data.source_part, affected, animate);
   }
 
   slider.addEventListener("input", () => {
@@ -328,24 +383,25 @@ function renderTimeline(data) {
     play.textContent = "일시 정지";
     timer = setInterval(() => {
       const next = Number(slider.value) + 1;
-      seek(next);
+      seek(next, true);
       if (next === frames.length - 1) stopPlayback();
     }, 650);
   });
   timelineOutput.replaceChildren(
     element("h3", "fmdtools 고장 시뮬레이션"),
     element("p", fault_step + "단계에서 고장 주입 · 의존 관계 하나당 모델 단계 하나를 가정해. 단계는 실측 시간이 아니야.", "meta"),
-    play, slider, summary, states
+    states
   );
+  timelineControls.replaceChildren(play, slider, summary);
+  timelineControls.hidden = false;
   seek(0);
+  byId("viewport").scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 faultPicker.addEventListener("change", () => {
-  stopPlayback();
-  timelineOutput.replaceChildren();
+  clearTimeline();
   byId("fault-results").replaceChildren();
 });
-partSelect.addEventListener("change", () => stopPlayback());
 byId("view-graph").addEventListener("click", () => stopPlayback());
 byId("fault-results").addEventListener("click", () => stopPlayback());
 form.addEventListener("submit", () => stopPlayback());
@@ -359,8 +415,7 @@ async function runFault(simulate) {
   const output = byId("fault-results");
   const step = byId("fault-step");
   if (simulate && !step.reportValidity()) return;
-  stopPlayback();
-  timelineOutput.replaceChildren();
+  clearTimeline();
   faultPicker.disabled = true;
   faultButton.disabled = true;
   simulateButton.disabled = true;
