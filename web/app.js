@@ -1,0 +1,256 @@
+import * as THREE from "three";
+import { OrbitControls } from "/OrbitControls.js";
+
+const byId = id => document.getElementById(id);
+const form = byId("ask");
+const partSelect = byId("part");
+const question = byId("question");
+const result = byId("result");
+let parts = {};
+let view;
+
+function element(tag, value, cssClass) {
+  const node = document.createElement(tag);
+  if (value) node.textContent = value;
+  if (cssClass) node.className = cssClass;
+  return node;
+}
+
+function partName(id) {
+  return parts[id]?.label.split(" | ")[0] || id;
+}
+
+async function jsonRequest(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "요청을 처리하지 못했어.");
+  return data;
+}
+
+function buildView(data) {
+  const host = byId("viewport");
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  host.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 1, 3000);
+  camera.up.set(0, 0, 1);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scene.add(new THREE.HemisphereLight(0xe8f8ff, 0x62758a, 2.9));
+  const light = new THREE.DirectionalLight(0xffffff, 2);
+  light.position.set(40, -180, 200);
+  scene.add(light);
+  const shells = new Set(["SideSlopesUnified", "UpperCoverSmoothTail270", "InternalWallInsideSides", "BatteryHatchCentre270"]);
+  const meshes = new Map();
+  const objects = new Map();
+  for (const [key, mesh] of Object.entries(data.meshes)) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.vertices.flat(), 3));
+    geometry.setIndex(mesh.faces.flat());
+    geometry.computeVertexNormals();
+    meshes.set(key, geometry);
+  }
+  const model = new THREE.Group();
+  for (const [id, pose] of Object.entries(data.occurrences)) {
+    const types = parts[id].types;
+    const color = shells.has(id) ? 0xa4bed9 :
+      id === "Battery" ? 0x8c9d54 :
+        types.includes("CircuitBoard") ? 0x55b3a7 :
+          types.includes("WireRoute") ? 0xc18e61 :
+            types.includes("Fastener") ? 0x9bb5c3 : 0x597787;
+    const material = new THREE.MeshStandardMaterial({
+      color, side: THREE.DoubleSide, roughness: .82,
+      transparent: shells.has(id), opacity: shells.has(id) ? .23 : 1,
+      depthWrite: !shells.has(id)
+    });
+    const object = new THREE.Mesh(meshes.get(pose.mesh), material);
+    object.position.fromArray(pose.position);
+    object.quaternion.fromArray(pose.rotation);
+    object.userData = { id, color, z: pose.position[2] };
+    model.add(object);
+    objects.set(id, object);
+  }
+  scene.add(model);
+  const bounds = new THREE.Box3().setFromObject(model);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const direction = new THREE.Vector3(165, -315, 220).normalize();
+  const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
+  const up = new THREE.Vector3().crossVectors(direction, right);
+  const halfExtent = bounds.getSize(new THREE.Vector3()).multiplyScalar(.5);
+  const selectionBox = new THREE.BoxHelper(objects.get("XiaoBoard"), 0x91f7d8);
+  selectionBox.material.depthTest = false;
+  selectionBox.renderOrder = 2;
+  scene.add(selectionBox);
+  function reset() {
+    const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * .85;
+    const horizontal = vertical * camera.aspect;
+    let distance = 0;
+    for (const x of [-halfExtent.x, halfExtent.x]) {
+      for (const y of [-halfExtent.y, halfExtent.y]) {
+        for (const z of [-halfExtent.z, halfExtent.z]) {
+          const corner = new THREE.Vector3(x, y, z);
+          const fit = Math.max(Math.abs(corner.dot(right)) / horizontal, Math.abs(corner.dot(up)) / vertical);
+          distance = Math.max(distance, corner.dot(direction) + fit);
+        }
+      }
+    }
+    controls.target.copy(center);
+    camera.position.copy(center).addScaledVector(direction, distance);
+    controls.update();
+  }
+  reset();
+  const pick = new THREE.Raycaster();
+  let down;
+  renderer.domElement.addEventListener("pointerdown", event => { down = [event.clientX, event.clientY]; });
+  renderer.domElement.addEventListener("pointerup", event => {
+    if (!down || Math.hypot(event.clientX - down[0], event.clientY - down[1]) > 4) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pick.setFromCamera(new THREE.Vector2(
+      (event.clientX - rect.left) / rect.width * 2 - 1,
+      1 - (event.clientY - rect.top) / rect.height * 2
+    ), camera);
+    const hit = pick.intersectObjects(model.children).find(item => !shells.has(item.object.userData.id));
+    if (hit) {
+      partSelect.value = hit.object.userData.id;
+      selectPart();
+    }
+  });
+  new ResizeObserver(() => {
+    const { clientWidth: width, clientHeight: height } = host;
+    if (!height || !width) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+    reset();
+  }).observe(host);
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+  byId("reset").addEventListener("click", reset);
+  byId("viewer-status").hidden = true;
+  return {
+    apply(id, highlights, delta = 0) {
+      const marked = new Set(highlights);
+      for (const [name, object] of objects) {
+        const { material, userData } = object;
+        object.position.z = userData.z + (name === id ? delta : 0);
+        const selected = name === id;
+        material.color.setHex(selected ? 0x91f7d8 : marked.has(name) ? 0xffb884 : userData.color);
+        material.emissive.setHex(selected ? 0x1c513e : 0);
+        if (material.transparent) material.opacity = marked.has(name) ? .26 : .19;
+      }
+      selectionBox.visible = !shells.has(id);
+      selectionBox.setFromObject(objects.get(id));
+      byId("selection").textContent = partName(id) + (delta ? " · Z " + (delta > 0 ? "+" : "") + delta + " mm" : "");
+    }
+  };
+}
+
+function selectPart() {
+  view?.apply(partSelect.value, [partSelect.value]);
+  byId("selection").textContent = partName(partSelect.value);
+}
+
+function render(data) {
+  const labels = { spatial: "FCL 형상 계산", ontology: "온톨로지 조회", retrieval: "설계 기록 검색" };
+  result.replaceChildren(element("h2", labels[data.mode]), element("p", data.answer, "answer"));
+  if (data.scope) result.append(element("p", data.scope, "meta"));
+  if (data.measurements) {
+    if (data.measurements.length) {
+      const table = element("table");
+      const headers = table.createTHead().insertRow();
+      for (const title of ["주변 부품", "이동 전", "이동 후"]) headers.append(element("th", title));
+      const body = table.createTBody();
+      for (const [index, row] of data.measurements.entries()) {
+        const line = body.insertRow();
+        if (index === 0 && data.highlight.includes(row.id)) line.className = "focus-row";
+        line.append(element("td", partName(row.id)));
+        for (const value of [row.before, row.after]) {
+          line.append(element("td", value.collision ? "교차" : value.gap_mm.toFixed(3) + " mm", value.collision ? "conflict" : ""));
+        }
+      }
+      const details = element("details");
+      details.open = true;
+      details.append(element("summary", "주변 부품 " + data.measurements.length + "개"), table);
+      result.append(details);
+    }
+  }
+  if (data.relations?.length) {
+    const details = element("details");
+    details.open = data.mode === "ontology";
+    details.append(element("summary", "온톨로지 관계 " + data.relations.length + "건"));
+    for (const row of data.relations) {
+      const record = element("div", "", "record");
+      record.append(element("strong", row.kind), element("p", row.from + " → " + row.to));
+      if (row.via.length) record.append(element("small", row.via.join(" · ")));
+      record.append(element("small", row.source));
+      details.append(record);
+    }
+    result.append(details);
+  }
+  if (data.evidence.length) {
+    const details = element("details");
+    details.open = data.mode === "retrieval";
+    details.append(element("summary", "근거 문서 " + data.evidence.length + "건"));
+    for (const entry of data.evidence) {
+      const record = element("div", "", "record");
+      record.append(element("strong", "[" + entry.id + "] " + entry.title),
+        element("p", entry.text), element("small", entry.source));
+      details.append(record);
+    }
+    result.append(details);
+  }
+  partSelect.value = data.part;
+  view?.apply(data.part, data.highlight, data.delta_mm);
+}
+
+async function submit(event) {
+  event?.preventDefault();
+  const button = byId("submit");
+  if (button.disabled || !form.reportValidity()) return;
+  button.disabled = true;
+  result.setAttribute("aria-busy", "true");
+  try {
+    const data = await jsonRequest("/api/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: question.value, part: partSelect.value })
+    });
+    render(data);
+  } catch (error) {
+    result.replaceChildren(element("p", error.message, "error"));
+  } finally {
+    result.setAttribute("aria-busy", "false");
+    button.disabled = false;
+  }
+}
+
+form.addEventListener("submit", submit);
+partSelect.addEventListener("change", selectPart);
+for (const button of document.querySelectorAll("[data-question]")) {
+  button.addEventListener("click", () => {
+    question.value = button.dataset.question;
+    submit();
+  });
+}
+try {
+  parts = await jsonRequest("/api/parts");
+  const options = Object.keys(parts).sort((a, b) => partName(a).localeCompare(partName(b)));
+  partSelect.replaceChildren(...options.map(id => new Option(partName(id), id)));
+  partSelect.value = "XiaoBoard";
+  const data = await jsonRequest("/api/scene");
+  byId("counts").textContent = options.length + "개 부품 · " + Object.keys(data.meshes).length + "개 메시";
+  try {
+    view = buildView(data);
+    selectPart();
+  } catch {
+    byId("viewer-status").textContent = "이 브라우저에서 WebGL을 사용할 수 없어. 질의는 계속 사용할 수 있어.";
+  }
+  await submit();
+} catch (error) {
+  result.replaceChildren(element("p", error.message, "error"));
+  result.setAttribute("aria-busy", "false");
+  byId("viewer-status").textContent = "조립체를 불러오지 못했어.";
+}

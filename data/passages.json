@@ -1,0 +1,82 @@
+[
+  {
+    "id": "D01",
+    "title": "후방 상부 베이의 XIAO 배치",
+    "source": "설계 대화 · 후방 배치 요청",
+    "parts": [
+      "XiaoBoard",
+      "UpperCoverSmoothTail270",
+      "InternalWallInsideSides"
+    ],
+    "text": "XIAO는 기체 후방의 내부 격벽과 상부 커버 사이에 배치하도록 요청됐다. 이어서 체결 나사를 내부 격벽에 연결하도록 요청됐다."
+  },
+  {
+    "id": "D02",
+    "title": "XIAO 클립과 격벽 체결",
+    "source": "FreeCAD 온톨로지 · XiaoRetainingRail1/2, XiaoRearMountScrew1/2",
+    "parts": [
+      "XiaoBoard",
+      "InternalWallInsideSides",
+      "XiaoRetainingRail1",
+      "XiaoRetainingRail2",
+      "XiaoRearMountScrew1",
+      "XiaoRearMountScrew2"
+    ],
+    "text": "현 도면은 PCB 양옆의 고정 클립 두 개와 M2×4 나사 두 개를 모델링한다. 조립 의도상 각 나사는 클립을 통해 내부 격벽에 체결된다."
+  },
+  {
+    "id": "D03",
+    "title": "AIO와 XIAO의 UART 경로",
+    "source": "FreeCAD 객체 라벨 · Wire_XIAO_RX, Wire_XIAO_TX",
+    "parts": [
+      "XiaoBoard",
+      "FlightControllerAIO"
+    ],
+    "text": "CAD 라벨에서 AIO UART1 T1은 XIAO D2(RX)로, XIAO D1(TX)은 AIO UART1 R1로 연결된다. 각각 MSP용 배선으로 표기됐다."
+  },
+  {
+    "id": "D04",
+    "title": "카메라와 Vision AI V2",
+    "source": "FreeCAD 객체 라벨 · Cable_Camera_FPC",
+    "parts": [
+      "OV5647_Camera",
+      "VisionAI_V2_Board"
+    ],
+    "text": "카메라 FPC는 OV5647과 Vision AI V2의 CSI J2 포트를 잇도록 모델링됐다. CAD 라벨의 FPC 폭은 가정값이다."
+  },
+  {
+    "id": "D05",
+    "title": "후방 접점과 충전 카세트",
+    "source": "FreeCAD 객체 및 설계 대화 · PogoReceptacle, ChargeDockCarrierPreview",
+    "parts": [
+      "PogoReceptacle",
+      "ChargeDockCarrierPreview",
+      "Battery",
+      "XiaoBoard"
+    ],
+    "text": "후방 5핀 포고 소켓과 6접점 충전 카세트는 도면에서 서로 다른 부품이다. 충전 카세트는 충전 입력 두 접점과 밸런스용 네 접점을 표시한 프리뷰다."
+  },
+  {
+    "id": "D06",
+    "title": "전원 버튼과 래치",
+    "source": "FreeCAD 객체 라벨 · MainPowerButton, MainPowerTact, MainPowerModuleSpace",
+    "parts": [
+      "MainPowerButton",
+      "MainPowerTact",
+      "MainPowerModuleSpace",
+      "FlightControllerAIO"
+    ],
+    "text": "외부 전원 버튼은 내부 택트 스위치를 누르도록 배치됐다. AIO 전원 경로는 래치 출력에서 AIO VBAT+로 이어지도록 표시됐다."
+  },
+  {
+    "id": "D07",
+    "title": "현재 자세의 상부 커버 간격",
+    "source": "FreeCAD 형상 측정 · ontology.ttl m:pair3, m:pair5",
+    "parts": [
+      "XiaoBoard",
+      "UpperCoverSmoothTail270",
+      "XiaoRearMountScrew1"
+    ],
+    "text": "원본 BREP 스냅샷에서 XIAO 보드와 상부 커버 간격은 2.415 mm이고, 후방 체결 나사 1번과 상부 커버 간격은 0.756 mm다. 이 수치는 저장된 자세에 해당한다."
+  }
+]

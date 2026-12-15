@@ -1,0 +1,1345 @@
+@prefix s: <urn:spear:cad:ontology:> .
+@prefix o: <urn:spear:cad:occurrence:> .
+@prefix f: <urn:spear:cad:shape:> .
+@prefix p: <urn:spear:cad:port:> .
+@prefix r: <urn:spear:cad:relation:> .
+@prefix m: <urn:spear:cad:measurement:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:spear:cad:ontology:> a owl:Ontology ;
+    rdfs:label "SPEAR CAD 온톨로지"@ko .
+
+
+s:Assembly a owl:Class ; rdfs:label "조립체"@ko .
+
+s:Occurrence a owl:Class ; rdfs:label "부품 인스턴스"@ko .
+
+s:ShapeDefinition a owl:Class ; rdfs:label "원본 형상"@ko .
+
+s:Snapshot a owl:Class ; rdfs:label "도면 스냅샷"@ko .
+
+s:MechanicalPart a owl:Class ; rdfs:label "기구 부품"@ko .
+
+s:CircuitBoard a owl:Class ; rdfs:label "회로 기판"@ko .
+
+s:Connector a owl:Class ; rdfs:label "커넥터"@ko .
+
+s:DockContact a owl:Class ; rdfs:label "충전 접점"@ko .
+
+s:Fastener a owl:Class ; rdfs:label "체결 부품"@ko .
+
+s:WireRoute a owl:Class ; rdfs:label "배선 경로"@ko .
+
+s:Port a owl:Class ; rdfs:label "전기 포트"@ko .
+
+s:Relation a owl:Class ; rdfs:label "설계 관계"@ko .
+
+s:ClearanceMeasurement a owl:Class ; rdfs:label "거리·겹침 측정"@ko .
+
+s:EvidenceKind a owl:Class ; rdfs:label "근거 유형"@ko .
+
+s:RelationKind a owl:Class ; rdfs:label "관계 유형"@ko .
+
+s:MechanicalPart rdfs:subClassOf s:Occurrence .
+
+s:CircuitBoard rdfs:subClassOf s:Occurrence .
+
+s:Connector rdfs:subClassOf s:Occurrence .
+
+s:Fastener rdfs:subClassOf s:Occurrence .
+
+s:WireRoute rdfs:subClassOf s:Occurrence .
+
+s:DockContact rdfs:subClassOf s:Connector .
+
+s:ClearanceMeasurement rdfs:subClassOf s:Relation .
+
+s:inSnapshot a rdf:Property ; rdfs:label "소속 스냅샷"@ko .
+
+s:parentAssembly a rdf:Property ; rdfs:label "상위 조립체"@ko .
+
+s:shapeDefinition a rdf:Property ; rdfs:label "원본 형상"@ko .
+
+s:cadObjectName a rdf:Property ; rdfs:label "CAD 내부 이름"@ko .
+
+s:cadDocument a rdf:Property ; rdfs:label "CAD 문서 이름"@ko .
+
+s:brepDigest a rdf:Property ; rdfs:label "BREP SHA-256 앞 20자리"@ko .
+
+s:sourceObjectName a rdf:Property ; rdfs:label "원본 CAD 내부 이름"@ko .
+
+s:placementMm a rdf:Property ; rdfs:label "위치 [x,y,z]"@ko .
+
+s:quaternionXYZW a rdf:Property ; rdfs:label "회전 [qx,qy,qz,qw]"@ko .
+
+s:boundsMm a rdf:Property ; rdfs:label "AABB [xmin,xmax,ymin,ymax,zmin,zmax]"@ko .
+
+s:coordinateFrame a rdf:Property ; rdfs:label "좌표계"@ko .
+
+s:fileName a rdf:Property ; rdfs:label "도면 파일 이름"@ko .
+
+s:capturedDate a rdf:Property ; rdfs:label "추출 날짜"@ko .
+
+s:portOf a rdf:Property ; rdfs:label "포트가 속한 구성품"@ko .
+
+s:subject a rdf:Property ; rdfs:label "관계 출발점"@ko .
+
+s:object a rdf:Property ; rdfs:label "관계 도착점"@ko .
+
+s:kind a rdf:Property ; rdfs:label "관계 유형"@ko .
+
+s:evidence a rdf:Property ; rdfs:label "근거 유형"@ko .
+
+s:via a rdf:Property ; rdfs:label "근거가 되는 부품이나 배선"@ko .
+
+s:note a rdf:Property ; rdfs:label "상세 내용"@ko .
+
+s:distanceMm a rdf:Property ; rdfs:label "최단 형상 거리"@ko .
+
+s:overlapMm3 a rdf:Property ; rdfs:label "공통부 부피"@ko .
+
+s:nearestSubjectMm a rdf:Property ; rdfs:label "출발 형상의 최근접점"@ko .
+
+s:nearestObjectMm a rdf:Property ; rdfs:label "도착 형상의 최근접점"@ko .
+
+s:mountedOn a s:RelationKind ; rdfs:label "장착"@ko .
+
+s:retains a s:RelationKind ; rdfs:label "고정"@ko .
+
+s:fastensTo a s:RelationKind ; rdfs:label "체결"@ko .
+
+s:actuates a s:RelationKind ; rdfs:label "작동"@ko .
+
+s:matesWith a s:RelationKind ; rdfs:label "맞물림"@ko .
+
+s:partOf a s:RelationKind ; rdfs:label "구성 요소"@ko .
+
+s:supplies a s:RelationKind ; rdfs:label "전원 공급 의도"@ko .
+
+s:hasConnection a s:RelationKind ; rdfs:label "전기 연결 의도"@ko .
+
+s:connectsSignal a s:RelationKind ; rdfs:label "방향이 있는 신호 연결 의도"@ko .
+
+s:CADGeometry a s:EvidenceKind ; rdfs:label "CAD 형상 연산"@ko .
+
+s:CADLabel a s:EvidenceKind ; rdfs:label "CAD 객체 라벨이 나타내는 설계 의도"@ko .
+
+s:DesignIntent a s:EvidenceKind ; rdfs:label "대화에서 확인한 기구 설계 의도"@ko .
+
+s:minimumClearance a s:RelationKind ; rdfs:label "최단 거리 측정"@ko .
+s:currentSnapshot a s:Snapshot ;
+    s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:fileName "SPEAR_ManualFold_Arm80_OriginalMockup_copy.FCStd" ;
+    s:capturedDate "2026-12-15"^^xsd:date ;
+    s:coordinateFrame o:SPEAR_Drone .
+o:SPEAR_Drone a s:Assembly ; s:cadObjectName "SPEAR_Drone" ;
+    s:inSnapshot s:currentSnapshot .
+
+o:FoldedArm1 a s:Assembly ; s:cadObjectName "FoldedArm1" ; s:parentAssembly o:SPEAR_Drone ; s:inSnapshot s:currentSnapshot .
+
+o:FoldedArm2 a s:Assembly ; s:cadObjectName "FoldedArm2" ; s:parentAssembly o:SPEAR_Drone ; s:inSnapshot s:currentSnapshot .
+
+o:FoldedArm3 a s:Assembly ; s:cadObjectName "FoldedArm3" ; s:parentAssembly o:SPEAR_Drone ; s:inSnapshot s:currentSnapshot .
+
+o:FoldedArm4 a s:Assembly ; s:cadObjectName "FoldedArm4" ; s:parentAssembly o:SPEAR_Drone ; s:inSnapshot s:currentSnapshot .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_SideSlopesUnified_4939096ac29f42770b14 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "SideSlopesUnified" ; s:brepDigest "4939096ac29f42770b14" .
+
+o:SideSlopesUnified a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Body | sloping wall faces unified" ;
+    s:cadObjectName "SideSlopesUnified" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_SideSlopesUnified_4939096ac29f42770b14 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -95.85653 146.975 -25 25 2 35.27 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_InternalWallInsideSides_263f51b33d5681846166 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "InternalWallInsideSides" ; s:brepDigest "263f51b33d5681846166" .
+
+o:InternalWallInsideSides a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Internal wall | inside side walls" ;
+    s:cadObjectName "InternalWallInsideSides" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_InternalWallInsideSides_263f51b33d5681846166 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -105 137.12544 -23.39715 23.39715 5.39 38.65 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_UpperCoverSmoothTail270_8a29f753c24c161f6b4f a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "UpperCoverSmoothTail270" ; s:brepDigest "8a29f753c24c161f6b4f" .
+
+o:UpperCoverSmoothTail270 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Upper cover | smooth rear curve" ;
+    s:cadObjectName "UpperCoverSmoothTail270" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_UpperCoverSmoothTail270_8a29f753c24c161f6b4f ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -95.8 146.975 -18.71992 18.71992 35.27 48.07698 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_BatteryHatchCentre270_6650bb325e253f081d00 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "BatteryHatchCentre270" ; s:brepDigest "6650bb325e253f081d00" .
+
+o:BatteryHatchCentre270 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Battery hatch | extended centre | nose end X -31.3 (+6 mm)" ;
+    s:cadObjectName "BatteryHatchCentre270" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_BatteryHatchCentre270_6650bb325e253f081d00 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -31.3 92 -11.502 11.502 2 9.84 ) .
+
+f:Axisflying_ARGUS_F405_AIO_FlightControllerBody_2baa9d0579155fd91749 a s:ShapeDefinition ; s:cadDocument "Axisflying_ARGUS_F405_AIO" ;
+    s:sourceObjectName "FlightControllerBody" ; s:brepDigest "2baa9d0579155fd91749" .
+
+o:FlightControllerAIO a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "Axisflying ARGUS 20A F405 AIO ELRS | 32 x 32 x 6 mm, 25.5 mm holes | 5-7 g" ;
+    s:cadObjectName "FlightControllerAIO" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:Axisflying_ARGUS_F405_AIO_FlightControllerBody_2baa9d0579155fd91749 ;
+    s:placementMm ( 24.97248 0 29.876 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 8.97248 40.97248 -16 16 29.876 35.876 ) .
+
+f:BETAFPV_LAVA_II_3S_680mAh_BatteryPackBody_dbe6feb7ba778d498826 a s:ShapeDefinition ; s:cadDocument "BETAFPV_LAVA_II_3S_680mAh" ;
+    s:sourceObjectName "BatteryPackBody" ; s:brepDigest "dbe6feb7ba778d498826" .
+
+o:Battery a s:Occurrence ;
+    rdfs:label "LAVA II 3S 680 mAh | 81 × 20 × 15.5 mm | 48.5 g" ;
+    s:cadObjectName "Battery" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:BETAFPV_LAVA_II_3S_680mAh_BatteryPackBody_dbe6feb7ba778d498826 ;
+    s:placementMm ( 65.4725 10 3.845 ) ;
+    s:quaternionXYZW ( 0 0 1 0 ) ;
+    s:boundsMm ( -15.5275 65.4725 -10 10 3.845 19.345 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoBoard_7c19310132b6bf350f97 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "XiaoBoard" ; s:brepDigest "7c19310132b6bf350f97" .
+
+o:XiaoBoard a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "XIAO ESP32-S3 | rear upper bay" ;
+    s:cadObjectName "XiaoBoard" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoBoard_7c19310132b6bf350f97 ;
+    s:placementMm ( 117.43235 -6.1114 38.95 ) ;
+    s:quaternionXYZW ( 0.70710678 0 0 0.70710678 ) ;
+    s:boundsMm ( 108.75901 131.24099 -8.89 8.89 38.7 43.16 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_VisionAI_V2_Board_385029895f513d04c73a a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "VisionAI_V2_Board" ; s:brepDigest "385029895f513d04c73a" .
+
+o:VisionAI_V2_Board a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "Vision AI V2 | flipped, F-side down on AI hatch standoffs" ;
+    s:cadObjectName "VisionAI_V2_Board" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_VisionAI_V2_Board_385029895f513d04c73a ;
+    s:placementMm ( -48.6 -10 39.85 ) ;
+    s:quaternionXYZW ( 0 1 0 0 ) ;
+    s:boundsMm ( -88.6 -46.95227 -10 10.06954 35.35 44.35 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_OV5647_Camera_af17e026e198a139b4ea a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "OV5647_Camera" ; s:brepDigest "af17e026e198a139b4ea" .
+
+o:OV5647_Camera a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "OV5647-62 camera | on dedicated holder, lens on D50 centre (y0 z22.4)" ;
+    s:cadObjectName "OV5647_Camera" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_OV5647_Camera_af17e026e198a139b4ea ;
+    s:placementMm ( -100.8 0 19.86 ) ;
+    s:quaternionXYZW ( 0.5 -0.5 -0.5 0.5 ) ;
+    s:boundsMm ( -108.8 -98.8 -12.5 12.5 7.86 31.86 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoRetainingRail1_f7629e39edf56d674203 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "XiaoRetainingRail1" ; s:brepDigest "f7629e39edf56d674203" .
+
+o:XiaoRetainingRail1 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "XIAO PCB retaining clip 1" ;
+    s:cadObjectName "XiaoRetainingRail1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoRetainingRail1_f7629e39edf56d674203 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 107.8 130.67 -13.65 -7.85 37.45 40.85 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoRetainingRail2_fbbe1f2c971a17096f39 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "XiaoRetainingRail2" ; s:brepDigest "fbbe1f2c971a17096f39" .
+
+o:XiaoRetainingRail2 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "XIAO PCB retaining clip 2" ;
+    s:cadObjectName "XiaoRetainingRail2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XiaoRetainingRail2_fbbe1f2c971a17096f39 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 107.8 130.67 7.85 13.65 37.45 40.85 ) .
+
+f:M2x4_MotorScrew_MotorScrewBody_f19f55938c8395e908ee a s:ShapeDefinition ; s:cadDocument "M2x4_MotorScrew" ;
+    s:sourceObjectName "MotorScrewBody" ; s:brepDigest "f19f55938c8395e908ee" .
+
+o:XiaoRearMountScrew1 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×4 screw | rear XIAO 1" ;
+    s:cadObjectName "XiaoRearMountScrew1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x4_MotorScrew_MotorScrewBody_f19f55938c8395e908ee ;
+    s:placementMm ( 119.1 -11.1 35.65 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 117.2 121 -13 -9.2 35.65 40.95 ) .
+
+o:XiaoRearMountScrew2 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×4 screw | rear XIAO 2" ;
+    s:cadObjectName "XiaoRearMountScrew2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x4_MotorScrew_MotorScrewBody_f19f55938c8395e908ee ;
+    s:placementMm ( 119.1 11.1 35.65 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 117.2 121 9.2 13 35.65 40.95 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButton_bd58268a19a3c01252e6 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "MainPowerButton" ; s:brepDigest "bd58268a19a3c01252e6" .
+
+o:MainPowerButton a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Main power | recessed push cap" ;
+    s:cadObjectName "MainPowerButton" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButton_bd58268a19a3c01252e6 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 91.58 98.02 -18.32 -16.03 5.43 11.87 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerTact_fb1b8f6669adc20dc69f a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "MainPowerTact" ; s:brepDigest "fb1b8f6669adc20dc69f" .
+
+o:MainPowerTact a s:Occurrence ;
+    rdfs:label "Main power | Omron B3F-1000" ;
+    s:cadObjectName "MainPowerTact" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerTact_fb1b8f6669adc20dc69f ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 91.8 97.8 -15.95 -11.65 5.65 11.65 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButtonPCB_f1cf328a063f9396e369 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "MainPowerButtonPCB" ; s:brepDigest "f1cf328a063f9396e369" .
+
+o:MainPowerButtonPCB a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "Main power | button carrier PCB" ;
+    s:cadObjectName "MainPowerButtonPCB" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButtonPCB_f1cf328a063f9396e369 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 90.8 98.8 -11.65 -10.75 4.75 12.55 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerModuleSpace_003c58f9642cc2b72809 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "MainPowerModuleSpace" ; s:brepDigest "003c58f9642cc2b72809" .
+
+o:MainPowerModuleSpace a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "Main power latch PCB | 27 x 6 x 0.8 mm | Q1 SO-8 front, Q2/D1 SOT-23 rear | top pads VOUT(front) GND VIN2 OFF_N VIN WAKE | +Y edge in wall rail (upper lip X 90.8~)" ;
+    s:cadObjectName "MainPowerModuleSpace" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerModuleSpace_003c58f9642cc2b72809 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 77 104 6.45 12.45 10.9 11.7 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeProtectionSpace_9bdae81fa908b66a796a a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeProtectionSpace" ; s:brepDigest "9bdae81fa908b66a796a" .
+
+o:ChargeProtectionSpace a s:Occurrence, s:CircuitBoard ;
+    rdfs:label "Charge protection PCB (vertical) | 16.3 x 4.1 x 0.8 mm | F1 D12 D11 + BTN pads on -Y face, R11/R12 + wire pads on +Y face | bottom edge in floor rail X 92.5~104.6" ;
+    s:cadObjectName "ChargeProtectionSpace" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeProtectionSpace_9bdae81fa908b66a796a ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 88 104.3 -6.45 -5.65 8.3 12.4 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockCarrierPreview_061c7f111f1a335ea01f a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockCarrierPreview" ; s:brepDigest "061c7f111f1a335ea01f" .
+
+o:ChargeDockCarrierPreview a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Recessed 6-contact charge cassette | preview" ;
+    s:cadObjectName "ChargeDockCarrierPreview" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockCarrierPreview_061c7f111f1a335ea01f ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.05 82.9 -6.15 6.15 2.15 3.68 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XT30_Battery_99f6ec9e6c9ef468c8d1 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "XT30_Battery" ; s:brepDigest "99f6ec9e6c9ef468c8d1" .
+
+o:XT30_Battery a s:Occurrence, s:Connector ;
+    rdfs:label "XT30 battery side (on 40mm lead)" ;
+    s:cadObjectName "XT30_Battery" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XT30_Battery_99f6ec9e6c9ef468c8d1 ;
+    s:placementMm ( 46.5 0 0 ) ;
+    s:quaternionXYZW ( 0 0 1 0 ) ;
+    s:boundsMm ( 74.5 86.5 -5.1 5.1 12.9 18.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XT30_AIO_9597a7bb12be7c758c60 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "XT30_AIO" ; s:brepDigest "9597a7bb12be7c758c60" .
+
+o:XT30_AIO a s:Occurrence, s:Connector ;
+    rdfs:label "XT30 AIO pigtail side" ;
+    s:cadObjectName "XT30_AIO" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_XT30_AIO_9597a7bb12be7c758c60 ;
+    s:placementMm ( 46.5 0 0 ) ;
+    s:quaternionXYZW ( 0 0 1 0 ) ;
+    s:boundsMm ( 86.5 98.5 -5.1 5.1 12.9 18.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_BalancePlug_JSTXH4_d880d2f2052f8dc146ca a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "BalancePlug_JSTXH4" ; s:brepDigest "d880d2f2052f8dc146ca" .
+
+o:BalancePlug_JSTXH4 a s:Occurrence, s:Connector ;
+    rdfs:label "JST-XH 4P balance plug (3S) | faces hatch hole for dock" ;
+    s:cadObjectName "BalancePlug_JSTXH4" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_BalancePlug_JSTXH4_d880d2f2052f8dc146ca ;
+    s:placementMm ( 49.945 0 0 ) ;
+    s:quaternionXYZW ( 0 0 1 0 ) ;
+    s:boundsMm ( 77.5975 83.3475 -6.2 6.2 3.84 10.84 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_PogoReceptacle_6f683a938294dd2178ce a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "PogoReceptacle" ; s:brepDigest "6f683a938294dd2178ce" .
+
+o:PogoReceptacle a s:Occurrence, s:Connector ;
+    rdfs:label "Pogo pin receptacle (female, 5P 2.54) | P1 GND · P2 DATA · P3 DOCK_DET · P4 WAKE · P5 READY" ;
+    s:cadObjectName "PogoReceptacle" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_PogoReceptacle_6f683a938294dd2178ce ;
+    s:placementMm ( -0.8 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 139.975 146.975 -6.46 6.46 18.5 21.5 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_AIO_InputCap_d2d5821f72438fc3e24d a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "AIO_InputCap" ; s:brepDigest "d2d5821f72438fc3e24d" .
+
+o:AIO_InputCap a s:Occurrence ;
+    rdfs:label "AIO input capacitor | 220 µF 35 V low-ESR Ø8×11.5 (Panasonic EEU-FR1V221) | leads 3.5 mm pitch" ;
+    s:cadObjectName "AIO_InputCap" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_AIO_InputCap_d2d5821f72438fc3e24d ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -6.1 5.9 -12 -4 28 36 ) .
+
+f:SPEAR_PropArm_PropArmBody_106352c755a2665b582b a s:ShapeDefinition ; s:cadDocument "SPEAR_PropArm" ;
+    s:sourceObjectName "PropArmBody" ; s:brepDigest "106352c755a2665b582b" .
+
+o:PLayoutStoredArm1 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Stored arm 1 | link → SPEAR_PropArm / PropArm" ;
+    s:cadObjectName "PLayoutStoredArm1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:FoldedArm1 ;
+    s:shapeDefinition f:SPEAR_PropArm_PropArmBody_106352c755a2665b582b ;
+    s:placementMm ( -5.78456 -14.48106 13.556 ) ;
+    s:quaternionXYZW ( 0 0 -0.00159021 0.99999874 ) ;
+    s:boundsMm ( -88.52544 -1.87897 -22.77295 -0.49398 13.556 24.86464 ) .
+
+f:SPEAR_PropArm_PropArm_MirrorX_979397deff9afb758459 a s:ShapeDefinition ; s:cadDocument "SPEAR_PropArm" ;
+    s:sourceObjectName "PropArm_MirrorX" ; s:brepDigest "979397deff9afb758459" .
+
+o:PLayoutStoredArm2 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Stored arm 2 | link → SPEAR_PropArm / PropArm_MirrorX" ;
+    s:cadObjectName "PLayoutStoredArm2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:FoldedArm2 ;
+    s:shapeDefinition f:SPEAR_PropArm_PropArm_MirrorX_979397deff9afb758459 ;
+    s:placementMm ( 47.78456 -14.16606 13.556 ) ;
+    s:quaternionXYZW ( 0 0 0.00159021 0.99999874 ) ;
+    s:boundsMm ( 43.87897 130.52544 -22.45795 -0.17898 13.556 24.86464 ) .
+
+f:SPEAR_PropArm_PropArm_MirrorY_964f5f3e106a9a6c333e a s:ShapeDefinition ; s:cadDocument "SPEAR_PropArm" ;
+    s:sourceObjectName "PropArm_MirrorY" ; s:brepDigest "964f5f3e106a9a6c333e" .
+
+o:PLayoutStoredArm3 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Stored arm 3 | link → SPEAR_PropArm / PropArm_MirrorY" ;
+    s:cadObjectName "PLayoutStoredArm3" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:FoldedArm3 ;
+    s:shapeDefinition f:SPEAR_PropArm_PropArm_MirrorY_964f5f3e106a9a6c333e ;
+    s:placementMm ( -5.78426 14.46806 13.556 ) ;
+    s:quaternionXYZW ( 0 0 0.00159021 0.99999874 ) ;
+    s:boundsMm ( -88.52514 -1.87867 0.48098 22.75995 13.556 24.86464 ) .
+
+f:SPEAR_PropArm_PropArm_MirrorXY_019dbe3b8559793c8dd1 a s:ShapeDefinition ; s:cadDocument "SPEAR_PropArm" ;
+    s:sourceObjectName "PropArm_MirrorXY" ; s:brepDigest "019dbe3b8559793c8dd1" .
+
+o:PLayoutStoredArm4 a s:Occurrence, s:MechanicalPart ;
+    rdfs:label "Stored arm 4 | link → SPEAR_PropArm / PropArm_MirrorXY" ;
+    s:cadObjectName "PLayoutStoredArm4" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:FoldedArm4 ;
+    s:shapeDefinition f:SPEAR_PropArm_PropArm_MirrorXY_019dbe3b8559793c8dd1 ;
+    s:placementMm ( 47.78426 14.19006 13.556 ) ;
+    s:quaternionXYZW ( 0 0 -0.00159021 0.99999874 ) ;
+    s:boundsMm ( 43.87867 130.52514 0.20298 22.48195 13.556 24.86464 ) .
+
+f:M2x8_Bolt_Bolt_316cfc8ebc653b0ce1aa a s:ShapeDefinition ; s:cadDocument "M2x8_Bolt" ;
+    s:sourceObjectName "Bolt" ; s:brepDigest "316cfc8ebc653b0ce1aa" .
+
+o:WallBolt3 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×8 bolt | wall-to-body 3" ;
+    s:cadObjectName "WallBolt3" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x8_Bolt_Bolt_316cfc8ebc653b0ce1aa ;
+    s:placementMm ( 128 8 11.4 ) ;
+    s:quaternionXYZW ( 1 0 0 0 ) ;
+    s:boundsMm ( 126.1 129.9 6.1 9.9 2.1 11.4 ) .
+
+f:M2_NylonNut_Body_95f99f7c37d344ab6daa a s:ShapeDefinition ; s:cadDocument "M2_NylonNut" ;
+    s:sourceObjectName "Body" ; s:brepDigest "95f99f7c37d344ab6daa" .
+
+o:WallNut3 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2 nylon nut | wall-to-body 3" ;
+    s:cadObjectName "WallNut3" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2_NylonNut_Body_95f99f7c37d344ab6daa ;
+    s:placementMm ( 128 8 8.01 ) ;
+    s:quaternionXYZW ( 0 0 0.70710678 0.70710678 ) ;
+    s:boundsMm ( 125.69055 130.30936 6.00003 10.00003 8.01 10.41 ) .
+
+o:WallBolt4 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×8 bolt | wall-to-body 4" ;
+    s:cadObjectName "WallBolt4" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x8_Bolt_Bolt_316cfc8ebc653b0ce1aa ;
+    s:placementMm ( 128 -8 11.4 ) ;
+    s:quaternionXYZW ( 1 0 0 0 ) ;
+    s:boundsMm ( 126.1 129.9 -9.9 -6.1 2.1 11.4 ) .
+
+o:WallNut4 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2 nylon nut | wall-to-body 4" ;
+    s:cadObjectName "WallNut4" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2_NylonNut_Body_95f99f7c37d344ab6daa ;
+    s:placementMm ( 128 -8 8.01 ) ;
+    s:quaternionXYZW ( 0 0 0.70710678 0.70710678 ) ;
+    s:boundsMm ( 125.69055 130.30936 -9.99997 -5.99997 8.01 10.41 ) .
+
+o:WallBolt1 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×8 bolt | wall-to-body 1" ;
+    s:cadObjectName "WallBolt1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x8_Bolt_Bolt_316cfc8ebc653b0ce1aa ;
+    s:placementMm ( -86.67456 8 11.4 ) ;
+    s:quaternionXYZW ( 1 0 0 0 ) ;
+    s:boundsMm ( -88.57456 -84.77456 6.1 9.9 2.1 11.4 ) .
+
+o:WallNut1 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2 nylon nut | wall-to-body 1" ;
+    s:cadObjectName "WallNut1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2_NylonNut_Body_95f99f7c37d344ab6daa ;
+    s:placementMm ( -86.67456 8 8.01 ) ;
+    s:quaternionXYZW ( 0 0 0.70710678 0.70710678 ) ;
+    s:boundsMm ( -88.984 -84.3652 6.00003 10.00003 8.01 10.41 ) .
+
+o:WallBolt2 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2×8 bolt | wall-to-body 2" ;
+    s:cadObjectName "WallBolt2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2x8_Bolt_Bolt_316cfc8ebc653b0ce1aa ;
+    s:placementMm ( -86.67456 -8 11.4 ) ;
+    s:quaternionXYZW ( 1 0 0 0 ) ;
+    s:boundsMm ( -88.57456 -84.77456 -9.9 -6.1 2.1 11.4 ) .
+
+o:WallNut2 a s:Occurrence, s:Fastener ;
+    rdfs:label "M2 nylon nut | wall-to-body 2" ;
+    s:cadObjectName "WallNut2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:M2_NylonNut_Body_95f99f7c37d344ab6daa ;
+    s:placementMm ( -86.67456 -8 8.01 ) ;
+    s:quaternionXYZW ( 0 0 0.70710678 0.70710678 ) ;
+    s:boundsMm ( -88.984 -84.3652 -9.99997 -5.99997 8.01 10.41 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactPPlus_6fda4589a86a0726f432 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactPPlus" ; s:brepDigest "6fda4589a86a0726f432" .
+
+o:ChargeDockContactPPlus a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | P+" ;
+    s:cadObjectName "ChargeDockContactPPlus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactPPlus_6fda4589a86a0726f432 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 80.82 82.38 3.22 4.78 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactPMinus_67f016242b7fe4de2150 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactPMinus" ; s:brepDigest "67f016242b7fe4de2150" .
+
+o:ChargeDockContactPMinus a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | P-" ;
+    s:cadObjectName "ChargeDockContactPMinus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactPMinus_67f016242b7fe4de2150 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 80.82 82.38 -4.78 -3.22 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB0_d13cb22e8c886e2633f5 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactB0" ; s:brepDigest "d13cb22e8c886e2633f5" .
+
+o:ChargeDockContactB0 a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | B0" ;
+    s:cadObjectName "ChargeDockContactB0" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB0_d13cb22e8c886e2633f5 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.53 79.77 3.19 4.43 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB1_6724d957a2d205c65472 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactB1" ; s:brepDigest "6724d957a2d205c65472" .
+
+o:ChargeDockContactB1 a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | B1" ;
+    s:cadObjectName "ChargeDockContactB1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB1_6724d957a2d205c65472 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.53 79.77 0.65 1.89 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB2_d1c832640da40ca41012 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactB2" ; s:brepDigest "d1c832640da40ca41012" .
+
+o:ChargeDockContactB2 a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | B2" ;
+    s:cadObjectName "ChargeDockContactB2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB2_d1c832640da40ca41012 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.53 79.77 -1.89 -0.65 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB3_8a394a2ea5d82cdcaf4b a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeDockContactB3" ; s:brepDigest "8a394a2ea5d82cdcaf4b" .
+
+o:ChargeDockContactB3 a s:Occurrence, s:DockContact ;
+    rdfs:label "Charge dock | B3" ;
+    s:cadObjectName "ChargeDockContactB3" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeDockContactB3_8a394a2ea5d82cdcaf4b ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.53 79.77 -4.43 -3.19 2.38 3.12 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_RX_8bb202968124c7a47169 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_XIAO_RX" ; s:brepDigest "8bb202968124c7a47169" .
+
+o:Wire_XIAO_RX a s:Occurrence, s:WireRoute ;
+    rdfs:label "AIO UART1 T1 (HD JST-SH 6P, bottom) → XIAO D2 (RX) | MSP" ;
+    s:cadObjectName "Wire_XIAO_RX" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_RX_8bb202968124c7a47169 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 41.3 122.24 -4.5 7.7 30 38.7 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_TX_f25a22e3c040d09eae66 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_XIAO_TX" ; s:brepDigest "f25a22e3c040d09eae66" .
+
+o:Wire_XIAO_TX a s:Occurrence, s:WireRoute ;
+    rdfs:label "XIAO D1 (TX) → AIO UART1 R1 (HD JST-SH 6P, bottom) | MSP" ;
+    s:cadObjectName "Wire_XIAO_TX" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_TX_f25a22e3c040d09eae66 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 41.3 124.78 -5.5 7.7 30 38.7 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_5V_aa1f1cb62632244726bd a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_XIAO_5V" ; s:brepDigest "aa1f1cb62632244726bd" .
+
+o:Wire_XIAO_5V a s:Occurrence, s:WireRoute ;
+    rdfs:label "AIO 5V (LED 5V pad, top, left edge) → 1N5819 (inline) → XIAO 5V" ;
+    s:cadObjectName "Wire_XIAO_5V" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_5V_aa1f1cb62632244726bd ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 13.5 127.32 -15.2 -2.2 33.2 38.7 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_GND_3966a5fcba3d63a91b11 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_XIAO_GND" ; s:brepDigest "3966a5fcba3d63a91b11" .
+
+o:Wire_XIAO_GND a s:Occurrence, s:WireRoute ;
+    rdfs:label "AIO GND (HD JST-SH 6P, bottom) ↔ XIAO GND" ;
+    s:cadObjectName "Wire_XIAO_GND" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_XIAO_GND_3966a5fcba3d63a91b11 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 41.01716 124.78 -7.7 -2.7 29 38.7 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_GND_c6b0c1f9cd8e1a26e7c2 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_Pogo_AIO_GND" ; s:brepDigest "c6b0c1f9cd8e1a26e7c2" .
+
+o:Wire_Pogo_AIO_GND a s:Occurrence, s:WireRoute ;
+    rdfs:label "Pogo P1 GND ↔ XIAO GND" ;
+    s:cadObjectName "Wire_Pogo_AIO_GND" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_GND_c6b0c1f9cd8e1a26e7c2 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 123.98 141.8 -7.7 -4.7 19.6 39.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_T2_e5f7304fbe6dcad700cd a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_Pogo_AIO_T2" ; s:brepDigest "e5f7304fbe6dcad700cd" .
+
+o:Wire_Pogo_AIO_T2 a s:Occurrence, s:WireRoute ;
+    rdfs:label "Pogo P2 DATA (Dock→) → XIAO D8" ;
+    s:cadObjectName "Wire_Pogo_AIO_T2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_T2_e5f7304fbe6dcad700cd ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 113.82 141.8 -7.7 -2.1 19.6 39.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_R2_b674a80033059e28b946 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_Pogo_AIO_R2" ; s:brepDigest "b674a80033059e28b946" .
+
+o:Wire_Pogo_AIO_R2 a s:Occurrence, s:WireRoute ;
+    rdfs:label "Pogo P3 DOCK_DET → XIAO D0" ;
+    s:cadObjectName "Wire_Pogo_AIO_R2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_AIO_R2_b674a80033059e28b946 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 126.52 141.8 -0.4 7.7 19.6 39.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_XIAO_TX_1b76a5a19a407615b475 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_Pogo_XIAO_TX" ; s:brepDigest "1b76a5a19a407615b475" .
+
+o:Wire_Pogo_XIAO_TX a s:Occurrence, s:WireRoute ;
+    rdfs:label "Pogo P4 WAKE → power latch (MainPowerModule) | 30AWG" ;
+    s:cadObjectName "Wire_Pogo_XIAO_TX" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_XIAO_TX_1b76a5a19a407615b475 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 51.75 139.65 1.75 9.15 11.7 37.05 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_XIAO_RX_2a94af40c4205a40f098 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_Pogo_XIAO_RX" ; s:brepDigest "2a94af40c4205a40f098" .
+
+o:Wire_Pogo_XIAO_RX a s:Occurrence, s:WireRoute ;
+    rdfs:label "Pogo P5 READY ← XIAO D9" ;
+    s:cadObjectName "Wire_Pogo_XIAO_RX" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_Pogo_XIAO_RX_2a94af40c4205a40f098 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 116.36 141.8 -7.7 5.5 19.6 39.1 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_AIO_PWR_plus_062bdebc313fdffc6273 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_AIO_PWR_plus" ; s:brepDigest "062bdebc313fdffc6273" .
+
+o:Wire_AIO_PWR_plus a s:Occurrence, s:WireRoute ;
+    rdfs:label "AIO VBAT+ | switched output | 20AWG (front slot route)" ;
+    s:cadObjectName "Wire_AIO_PWR_plus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_AIO_PWR_plus_062bdebc313fdffc6273 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -15.75 80.75 0.75 17.65 11.7 33.87172 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_AIO_PWR_minus_7268f4b871e5919a5374 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Wire_AIO_PWR_minus" ; s:brepDigest "7268f4b871e5919a5374" .
+
+o:Wire_AIO_PWR_minus a s:Occurrence, s:WireRoute ;
+    rdfs:label "AIO VBAT− | XT30 pigtail | 20AWG (front slot route)" ;
+    s:cadObjectName "Wire_AIO_PWR_minus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Wire_AIO_PWR_minus_7268f4b871e5919a5374 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -15.75 101.05 -4.75 11.4558 14.75 34.05939 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButtonControlPreview_8ad8c6176b1125ab4b30 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "MainPowerButtonControlPreview" ; s:brepDigest "8ad8c6176b1125ab4b30" .
+
+o:MainPowerButtonControlPreview a s:Occurrence, s:WireRoute ;
+    rdfs:label "Power button pair | tact legs → CP board pads BTN (OFF_N) and GND" ;
+    s:cadObjectName "MainPowerButtonControlPreview" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_MainPowerButtonControlPreview_8ad8c6176b1125ab4b30 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 93.44 95.76 -10.76 -6.45 9.49 10.01 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_PowerHarnessVinBranch_28fae04d2209b9785f7d a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "PowerHarnessVinBranch" ; s:brepDigest "28fae04d2209b9785f7d" .
+
+o:PowerHarnessVinBranch a s:Occurrence, s:WireRoute ;
+    rdfs:label "XT30 + | switch VIN and charge branch" ;
+    s:cadObjectName "PowerHarnessVinBranch" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_PowerHarnessVinBranch_28fae04d2209b9785f7d ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 98.5 100.9 -5.72108 7.6 10.85 16.4 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessGroundBranch_a847e549ec1219a958e7 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessGroundBranch" ; s:brepDigest "a847e549ec1219a958e7" .
+
+o:ChargeHarnessGroundBranch a s:Occurrence, s:WireRoute ;
+    rdfs:label "XT30 ground | charge branch" ;
+    s:cadObjectName "ChargeHarnessGroundBranch" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessGroundBranch_a847e549ec1219a958e7 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 96.42 100.65678 -5.65 7.3211 11.32 17.68 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessDockPPlus_49f0462b1ae988d7faf9 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessDockPPlus" ; s:brepDigest "49f0462b1ae988d7faf9" .
+
+o:ChargeHarnessDockPPlus a s:Occurrence, s:WireRoute ;
+    rdfs:label "Charge protection to dock P+" ;
+    s:cadObjectName "ChargeHarnessDockPPlus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessDockPPlus_49f0462b1ae988d7faf9 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 81.2 90.28981 -5.95233 7.3 2.72212 11.6 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessDockPMinus_52e3153139476b6c32d2 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessDockPMinus" ; s:brepDigest "52e3153139476b6c32d2" .
+
+o:ChargeHarnessDockPMinus a s:Occurrence, s:WireRoute ;
+    rdfs:label "Charge return to dock P−" ;
+    s:cadObjectName "ChargeHarnessDockPMinus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessDockPMinus_52e3153139476b6c32d2 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 81.2 91.33271 -7.15 -3.95662 2.72236 9.86484 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_DockPowerInhibitLead_57a19d76fedd3664b90f a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "DockPowerInhibitLead" ; s:brepDigest "57a19d76fedd3664b90f" .
+
+o:DockPowerInhibitLead a s:Occurrence, s:WireRoute ;
+    rdfs:label "OFF_N | power button OFF line, CP board → latch Q2 gate | 30AWG" ;
+    s:cadObjectName "DockPowerInhibitLead" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_DockPowerInhibitLead_57a19d76fedd3664b90f ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 94.76 95.24 -5.65 7.1 10.16 12.18 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB0_a65581e59001961b9375 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessBalanceB0" ; s:brepDigest "a65581e59001961b9375" .
+
+o:ChargeHarnessBalanceB0 a s:Occurrence, s:WireRoute ;
+    rdfs:label "JST-XH to dock B0 | adapter contact" ;
+    s:cadObjectName "ChargeHarnessBalanceB0" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB0_a65581e59001961b9375 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.88 79.42 3.54 4.08 3.11 3.87 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB1_10a3f106356dbf8f0a27 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessBalanceB1" ; s:brepDigest "10a3f106356dbf8f0a27" .
+
+o:ChargeHarnessBalanceB1 a s:Occurrence, s:WireRoute ;
+    rdfs:label "JST-XH to dock B1 | adapter contact" ;
+    s:cadObjectName "ChargeHarnessBalanceB1" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB1_10a3f106356dbf8f0a27 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.88 79.42 1 1.54 3.11 3.87 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB2_11a911a3450f29dc7f14 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessBalanceB2" ; s:brepDigest "11a911a3450f29dc7f14" .
+
+o:ChargeHarnessBalanceB2 a s:Occurrence, s:WireRoute ;
+    rdfs:label "JST-XH to dock B2 | adapter contact" ;
+    s:cadObjectName "ChargeHarnessBalanceB2" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB2_11a911a3450f29dc7f14 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.88 79.42 -1.54 -1 3.11 3.87 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB3_b3ee7c109ad076adeaba a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "ChargeHarnessBalanceB3" ; s:brepDigest "b3ee7c109ad076adeaba" .
+
+o:ChargeHarnessBalanceB3 a s:Occurrence, s:WireRoute ;
+    rdfs:label "JST-XH to dock B3 | adapter contact" ;
+    s:cadObjectName "ChargeHarnessBalanceB3" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_ChargeHarnessBalanceB3_b3ee7c109ad076adeaba ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.88 79.42 -4.08 -3.54 3.11 3.87 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Cable_Camera_FPC_3bf40bd2245d0fe44491 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Cable_Camera_FPC" ; s:brepDigest "3bf40bd2245d0fe44491" .
+
+o:Cable_Camera_FPC a s:Occurrence, s:WireRoute ;
+    rdfs:label "OV5647 → Vision AI V2 CSI (J2) | 15-pin FPC 16 mm wide (width assumed)" ;
+    s:cadObjectName "Cable_Camera_FPC" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Cable_Camera_FPC_3bf40bd2245d0fe44491 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( -99.95 -85.8 -8 8 13.36 37.3 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Link_ChargeOut_Bplus_ea7d61d0c04600a52d48 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Link_ChargeOut_Bplus" ; s:brepDigest "ea7d61d0c04600a52d48" .
+
+o:Link_ChargeOut_Bplus a s:Occurrence, s:WireRoute ;
+    rdfs:label "Charge out B+ | CP board diode output → latch VIN pad (battery +) | 26AWG" ;
+    s:cadObjectName "Link_ChargeOut_Bplus" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Link_ChargeOut_Bplus_ea7d61d0c04600a52d48 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 92.75 93.65 -5.65 7.1 9.95 12.6 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Link_Latch_GND_e0521e95e0858ef6c0c3 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Link_Latch_GND" ; s:brepDigest "e0521e95e0858ef6c0c3" .
+
+o:Link_Latch_GND a s:Occurrence, s:WireRoute ;
+    rdfs:label "Latch GND | CP board GND → latch GND pad | 30AWG" ;
+    s:cadObjectName "Link_Latch_GND" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Link_Latch_GND_e0521e95e0858ef6c0c3 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 91.25 91.75 -5.65 7.1 10.15 12.2 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Latch_Q1_PMOS_SO8_32218c84eb635b6cc358 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "Latch_Q1_PMOS_SO8" ; s:brepDigest "32218c84eb635b6cc358" .
+
+o:Latch_Q1_PMOS_SO8 a s:Occurrence ;
+    rdfs:label "Q1 P-MOSFET SO-8 (AO4409 class) | latch high side, drain → VOUT pad" ;
+    s:cadObjectName "Latch_Q1_PMOS_SO8" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_Latch_Q1_PMOS_SO8_32218c84eb635b6cc358 ;
+    s:placementMm ( 84.3 9.6 11.7 ) ;
+    s:quaternionXYZW ( 0 0 1 0 ) ;
+    s:boundsMm ( 81.3 87.3 7.15 12.05 11.7 13.45 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_LatchBoard_Pads_c538620840db05bb505f a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "LatchBoard_Pads" ; s:brepDigest "c538620840db05bb505f" .
+
+o:LatchBoard_Pads a s:Occurrence ;
+    rdfs:label "Latch pads | VOUT 78.2~81 front, GND 91.5, VIN2 93.2, OFF_N 95, VIN 100 (18AWG), WAKE 102.2" ;
+    s:cadObjectName "LatchBoard_Pads" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_LatchBoard_Pads_c538620840db05bb505f ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 78.2 102.8 6.45 10.2 11.7 11.735 ) .
+
+f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_CPBoard_Pads_c994ccfacdadab8f2582 a s:ShapeDefinition ; s:cadDocument "SPEAR_ManualFold_Arm80_OriginalMockup_copy" ;
+    s:sourceObjectName "CPBoard_Pads" ; s:brepDigest "c994ccfacdadab8f2582" .
+
+o:CPBoard_Pads a s:Occurrence ;
+    rdfs:label "CP pads | +Y: P+ 90, GND 91.3, B+link 93.2, OFF_N 95, GND branch 96.9, B+in 99.8, PSENSE 103.4 | -Y: BTN 93.7/95.5" ;
+    s:cadObjectName "CPBoard_Pads" ;
+    s:inSnapshot s:currentSnapshot ;
+    s:parentAssembly o:SPEAR_Drone ;
+    s:shapeDefinition f:SPEAR_ManualFold_Arm80_OriginalMockup_copy_CPBoard_Pads_c994ccfacdadab8f2582 ;
+    s:placementMm ( 0 0 0 ) ;
+    s:quaternionXYZW ( 0 0 0 1 ) ;
+    s:boundsMm ( 89.4 103.95 -6.485 -5.615 9 12.35 ) .
+
+r:r1 a s:Relation ;
+    s:kind s:retains ; s:subject o:XiaoRetainingRail1 ; s:object o:XiaoBoard ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r2 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:XiaoRearMountScrew1 ; s:object o:InternalWallInsideSides ;
+    s:evidence s:DesignIntent ; s:inSnapshot s:currentSnapshot ;
+    s:via o:XiaoRetainingRail1 .
+
+r:r3 a s:Relation ;
+    s:kind s:retains ; s:subject o:XiaoRetainingRail2 ; s:object o:XiaoBoard ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r4 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:XiaoRearMountScrew2 ; s:object o:InternalWallInsideSides ;
+    s:evidence s:DesignIntent ; s:inSnapshot s:currentSnapshot ;
+    s:via o:XiaoRetainingRail2 .
+
+r:r5 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:WallBolt1 ; s:object o:SideSlopesUnified ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:WallNut1, o:InternalWallInsideSides .
+
+r:r6 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:WallBolt2 ; s:object o:SideSlopesUnified ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:WallNut2, o:InternalWallInsideSides .
+
+r:r7 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:WallBolt3 ; s:object o:SideSlopesUnified ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:WallNut3, o:InternalWallInsideSides .
+
+r:r8 a s:Relation ;
+    s:kind s:fastensTo ; s:subject o:WallBolt4 ; s:object o:SideSlopesUnified ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:WallNut4, o:InternalWallInsideSides .
+
+r:r9 a s:Relation ;
+    s:kind s:mountedOn ; s:subject o:MainPowerTact ; s:object o:MainPowerButtonPCB ;
+    s:evidence s:DesignIntent ; s:inSnapshot s:currentSnapshot .
+
+r:r10 a s:Relation ;
+    s:kind s:actuates ; s:subject o:MainPowerButton ; s:object o:MainPowerTact ;
+    s:evidence s:DesignIntent ; s:inSnapshot s:currentSnapshot .
+
+r:r11 a s:Relation ;
+    s:kind s:partOf ; s:subject o:Latch_Q1_PMOS_SO8 ; s:object o:MainPowerModuleSpace ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r12 a s:Relation ;
+    s:kind s:partOf ; s:subject o:LatchBoard_Pads ; s:object o:MainPowerModuleSpace ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r13 a s:Relation ;
+    s:kind s:partOf ; s:subject o:CPBoard_Pads ; s:object o:ChargeProtectionSpace ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r14 a s:Relation ;
+    s:kind s:matesWith ; s:subject o:XT30_Battery ; s:object o:XT30_AIO ;
+    s:evidence s:DesignIntent ; s:inSnapshot s:currentSnapshot .
+
+r:r15 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactPPlus ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r16 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactPMinus ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r17 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactB0 ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r18 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactB1 ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r19 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactB2 ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+r:r20 a s:Relation ;
+    s:kind s:partOf ; s:subject o:ChargeDockContactB3 ; s:object o:ChargeDockCarrierPreview ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot .
+
+p:OV5647_Camera_CSI a s:Port ; rdfs:label "CSI" ; s:portOf o:OV5647_Camera ; s:inSnapshot s:currentSnapshot .
+
+p:VisionAI_V2_Board_CSI_J2 a s:Port ; rdfs:label "CSI_J2" ; s:portOf o:VisionAI_V2_Board ; s:inSnapshot s:currentSnapshot .
+
+r:r21 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:OV5647_Camera_CSI ; s:object p:VisionAI_V2_Board_CSI_J2 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Cable_Camera_FPC .
+
+p:FlightControllerAIO_UART1_T1 a s:Port ; rdfs:label "UART1_T1" ; s:portOf o:FlightControllerAIO ; s:inSnapshot s:currentSnapshot .
+
+p:XiaoBoard_D2 a s:Port ; rdfs:label "D2" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+r:r22 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:FlightControllerAIO_UART1_T1 ; s:object p:XiaoBoard_D2 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_XIAO_RX .
+
+p:XiaoBoard_D1 a s:Port ; rdfs:label "D1" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+p:FlightControllerAIO_UART1_R1 a s:Port ; rdfs:label "UART1_R1" ; s:portOf o:FlightControllerAIO ; s:inSnapshot s:currentSnapshot .
+
+r:r23 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:XiaoBoard_D1 ; s:object p:FlightControllerAIO_UART1_R1 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_XIAO_TX .
+
+p:FlightControllerAIO_5V a s:Port ; rdfs:label "5V" ; s:portOf o:FlightControllerAIO ; s:inSnapshot s:currentSnapshot .
+
+p:XiaoBoard_5V a s:Port ; rdfs:label "5V" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+r:r24 a s:Relation ;
+    s:kind s:supplies ; s:subject p:FlightControllerAIO_5V ; s:object p:XiaoBoard_5V ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_XIAO_5V .
+
+p:FlightControllerAIO_GND a s:Port ; rdfs:label "GND" ; s:portOf o:FlightControllerAIO ; s:inSnapshot s:currentSnapshot .
+
+p:XiaoBoard_GND a s:Port ; rdfs:label "GND" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+r:r25 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:FlightControllerAIO_GND ; s:object p:XiaoBoard_GND ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_XIAO_GND .
+
+p:PogoReceptacle_P1_GND a s:Port ; rdfs:label "P1_GND" ; s:portOf o:PogoReceptacle ; s:inSnapshot s:currentSnapshot .
+
+r:r26 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:PogoReceptacle_P1_GND ; s:object p:XiaoBoard_GND ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_Pogo_AIO_GND .
+
+p:PogoReceptacle_P2_DATA a s:Port ; rdfs:label "P2_DATA" ; s:portOf o:PogoReceptacle ; s:inSnapshot s:currentSnapshot .
+
+p:XiaoBoard_D8 a s:Port ; rdfs:label "D8" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+r:r27 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:PogoReceptacle_P2_DATA ; s:object p:XiaoBoard_D8 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_Pogo_AIO_T2 .
+
+p:PogoReceptacle_P3_DOCK_DET a s:Port ; rdfs:label "P3_DOCK_DET" ; s:portOf o:PogoReceptacle ; s:inSnapshot s:currentSnapshot .
+
+p:XiaoBoard_D0 a s:Port ; rdfs:label "D0" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+r:r28 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:PogoReceptacle_P3_DOCK_DET ; s:object p:XiaoBoard_D0 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_Pogo_AIO_R2 .
+
+p:PogoReceptacle_P4_WAKE a s:Port ; rdfs:label "P4_WAKE" ; s:portOf o:PogoReceptacle ; s:inSnapshot s:currentSnapshot .
+
+p:MainPowerModuleSpace_WAKE a s:Port ; rdfs:label "WAKE" ; s:portOf o:MainPowerModuleSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r29 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:PogoReceptacle_P4_WAKE ; s:object p:MainPowerModuleSpace_WAKE ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_Pogo_XIAO_TX .
+
+p:XiaoBoard_D9 a s:Port ; rdfs:label "D9" ; s:portOf o:XiaoBoard ; s:inSnapshot s:currentSnapshot .
+
+p:PogoReceptacle_P5_READY a s:Port ; rdfs:label "P5_READY" ; s:portOf o:PogoReceptacle ; s:inSnapshot s:currentSnapshot .
+
+r:r30 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:XiaoBoard_D9 ; s:object p:PogoReceptacle_P5_READY ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_Pogo_XIAO_RX .
+
+p:MainPowerModuleSpace_VOUT a s:Port ; rdfs:label "VOUT" ; s:portOf o:MainPowerModuleSpace ; s:inSnapshot s:currentSnapshot .
+
+p:FlightControllerAIO_VBAT_plus a s:Port ; rdfs:label "VBAT+" ; s:portOf o:FlightControllerAIO ; s:inSnapshot s:currentSnapshot .
+
+r:r31 a s:Relation ;
+    s:kind s:supplies ; s:subject p:MainPowerModuleSpace_VOUT ; s:object p:FlightControllerAIO_VBAT_plus ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_AIO_PWR_plus .
+
+p:XT30_AIO__minus a s:Port ; rdfs:label "-" ; s:portOf o:XT30_AIO ; s:inSnapshot s:currentSnapshot .
+
+r:r32 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:XT30_AIO__minus ; s:object p:FlightControllerAIO_GND ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Wire_AIO_PWR_minus .
+
+p:XT30_AIO__plus a s:Port ; rdfs:label "+" ; s:portOf o:XT30_AIO ; s:inSnapshot s:currentSnapshot .
+
+p:MainPowerModuleSpace_VIN a s:Port ; rdfs:label "VIN" ; s:portOf o:MainPowerModuleSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r33 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:XT30_AIO__plus ; s:object p:MainPowerModuleSpace_VIN ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:PowerHarnessVinBranch .
+
+p:ChargeProtectionSpace_GND_BRANCH a s:Port ; rdfs:label "GND_BRANCH" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r34 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:XT30_AIO__minus ; s:object p:ChargeProtectionSpace_GND_BRANCH ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessGroundBranch .
+
+p:ChargeProtectionSpace_P_plus a s:Port ; rdfs:label "P+" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r35 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:ChargeProtectionSpace_P_plus ; s:object o:ChargeDockContactPPlus ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessDockPPlus .
+
+p:ChargeProtectionSpace_GND a s:Port ; rdfs:label "GND" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r36 a s:Relation ;
+    s:kind s:hasConnection ; s:subject o:ChargeDockContactPMinus ; s:object p:ChargeProtectionSpace_GND ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessDockPMinus .
+
+p:ChargeProtectionSpace_OFF_N a s:Port ; rdfs:label "OFF_N" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+p:MainPowerModuleSpace_OFF_N a s:Port ; rdfs:label "OFF_N" ; s:portOf o:MainPowerModuleSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r37 a s:Relation ;
+    s:kind s:connectsSignal ; s:subject p:ChargeProtectionSpace_OFF_N ; s:object p:MainPowerModuleSpace_OFF_N ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:DockPowerInhibitLead .
+
+p:MainPowerTact_buttonPair a s:Port ; rdfs:label "buttonPair" ; s:portOf o:MainPowerTact ; s:inSnapshot s:currentSnapshot .
+
+p:ChargeProtectionSpace_BTN a s:Port ; rdfs:label "BTN" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r38 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:MainPowerTact_buttonPair ; s:object p:ChargeProtectionSpace_BTN ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:MainPowerButtonControlPreview .
+
+p:ChargeProtectionSpace_B_pluslink a s:Port ; rdfs:label "B+link" ; s:portOf o:ChargeProtectionSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r39 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:ChargeProtectionSpace_B_pluslink ; s:object p:MainPowerModuleSpace_VIN ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Link_ChargeOut_Bplus .
+
+p:MainPowerModuleSpace_GND a s:Port ; rdfs:label "GND" ; s:portOf o:MainPowerModuleSpace ; s:inSnapshot s:currentSnapshot .
+
+r:r40 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:ChargeProtectionSpace_GND ; s:object p:MainPowerModuleSpace_GND ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:Link_Latch_GND .
+
+p:BalancePlug_JSTXH4_B0 a s:Port ; rdfs:label "B0" ; s:portOf o:BalancePlug_JSTXH4 ; s:inSnapshot s:currentSnapshot .
+
+r:r41 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:BalancePlug_JSTXH4_B0 ; s:object o:ChargeDockContactB0 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessBalanceB0 .
+
+p:BalancePlug_JSTXH4_B1 a s:Port ; rdfs:label "B1" ; s:portOf o:BalancePlug_JSTXH4 ; s:inSnapshot s:currentSnapshot .
+
+r:r42 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:BalancePlug_JSTXH4_B1 ; s:object o:ChargeDockContactB1 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessBalanceB1 .
+
+p:BalancePlug_JSTXH4_B2 a s:Port ; rdfs:label "B2" ; s:portOf o:BalancePlug_JSTXH4 ; s:inSnapshot s:currentSnapshot .
+
+r:r43 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:BalancePlug_JSTXH4_B2 ; s:object o:ChargeDockContactB2 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessBalanceB2 .
+
+p:BalancePlug_JSTXH4_B3 a s:Port ; rdfs:label "B3" ; s:portOf o:BalancePlug_JSTXH4 ; s:inSnapshot s:currentSnapshot .
+
+r:r44 a s:Relation ;
+    s:kind s:hasConnection ; s:subject p:BalancePlug_JSTXH4_B3 ; s:object o:ChargeDockContactB3 ;
+    s:evidence s:CADLabel ; s:inSnapshot s:currentSnapshot ;
+    s:via o:ChargeHarnessBalanceB3 .
+
+m:pair1 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:MainPowerTact ; s:object o:PLayoutStoredArm2 ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 1.90599942 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 91.8 -14.87434 11.65 ) ; s:nearestObjectMm ( 91.8 -14.87434 13.556 ) .
+
+m:pair2 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:MainPowerButton ; s:object o:SideSlopesUnified ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 0.08 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 94.8 -17.07 11.87 ) ; s:nearestObjectMm ( 94.8 -17.15 11.87 ) .
+
+m:pair3 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:XiaoBoard ; s:object o:UpperCoverSmoothTail270 ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 2.41481948 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 123.94099 3.43174 43.14317 ) ; s:nearestObjectMm ( 123.94099 3.82664 45.52548 ) .
+
+m:pair4 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:MainPowerModuleSpace ; s:object o:XT30_AIO ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 1.80623919 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 98.5 6.45 11.7 ) ; s:nearestObjectMm ( 98.5 5.1 12.9 ) .
+
+m:pair5 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:XiaoRearMountScrew1 ; s:object o:UpperCoverSmoothTail270 ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 0.75564548 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 119.1 -13 40.95 ) ; s:nearestObjectMm ( 119.1 -13.51256 41.50523 ) .
+
+m:pair6 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:ChargeProtectionSpace ; s:object o:BatteryHatchCentre270 ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 3.2525 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 88 -6.45 8.78999 ) ; s:nearestObjectMm ( 84.7475 -6.45 8.78999 ) .
+
+m:pair7 a s:ClearanceMeasurement ;
+    s:kind s:minimumClearance ; s:subject o:ChargeDockContactPPlus ; s:object o:ChargeDockContactPMinus ;
+    s:evidence s:CADGeometry ; s:inSnapshot s:currentSnapshot ;
+    s:distanceMm 6.44 ; s:overlapMm3 0 ;
+    s:nearestSubjectMm ( 81.6 3.22 3.12 ) ; s:nearestObjectMm ( 81.6 -3.22 3.12 ) .

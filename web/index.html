@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPEAR · CAD 지식 탐색기</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+</head>
+<body>
+  <header class="topbar"><strong>SPEAR</strong><span>CAD 지식 탐색기</span><a href="/ontology.ttl" download>온톨로지 다운로드 ↗</a></header>
+  <main>
+    <section class="intro">
+      <div><h1>조립체에 질문하기</h1><p>도면에서 체결 위치, 설계 근거, 이동 후 간섭을 확인해 보세요.</p></div>
+      <div class="counts" id="counts" aria-live="polite">조립체 불러오는 중</div>
+    </section>
+    <div class="workspace">
+      <section class="viewer card" aria-label="SPEAR 조립체 3D 뷰어">
+        <div class="viewer-head"><h2>조립체</h2><button id="reset" type="button">시점 초기화</button></div>
+        <div id="viewport"><p id="viewer-status" role="status">CAD 메시를 불러오는 중…</p></div>
+        <div class="viewer-foot"><span id="selection">XIAO ESP32-S3</span><span>드래그로 회전 · 스크롤로 확대</span></div>
+      </section>
+      <section class="query card" aria-label="조립체 질의">
+        <form id="ask">
+          <label for="part">기준 부품</label><select id="part"><option value="XiaoBoard">XIAO ESP32-S3</option></select>
+          <label for="question">질문</label>
+          <textarea id="question" maxlength="500" rows="2" required>XIAO를 위로 1 mm 옮기면 상부 커버와 간섭해?</textarea>
+          <div class="presets" aria-label="예시 질문">
+            <button type="button" data-question="XIAO는 어디에 고정돼 있어?">체결 위치</button>
+            <button type="button" data-question="왜 XIAO를 후방 상부에 배치했어?">배치 기록</button>
+            <button type="button" data-question="XIAO를 위로 1 mm 옮기면 상부 커버와 간섭해?">1 mm 이동</button>
+          </div>
+          <button id="submit" type="submit">질의 실행 <span aria-hidden="true">↗</span></button>
+        </form>
+        <div id="result" aria-live="polite" aria-busy="true"><p>조회 준비 중…</p></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

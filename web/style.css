@@ -1,0 +1,30 @@
+:root{color-scheme:dark;font-family:system-ui,"Malgun Gothic",sans-serif;color:#e9eef5;background:#10151c;--line:#293543;--muted:#a6b6c8;--cyan:#80ead9;--card:#171f29;--bg:#111922}
+*{box-sizing:border-box}body{margin:0}button,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.65;cursor:progress}
+.topbar{display:flex;gap:18px;align-items:center;padding:17px clamp(18px,4vw,56px);border-bottom:1px solid var(--line);letter-spacing:.02em}
+.topbar strong{color:var(--cyan);letter-spacing:.16em}.topbar span{color:var(--muted);font-size:.88rem}.topbar a{margin-left:auto;color:var(--muted);font-size:.83rem;padding:4px 0;text-decoration:none}
+.topbar a:hover,a:focus-visible{color:var(--cyan)}
+main{max-width:1520px;margin:auto;padding:clamp(20px,4vw,53px)}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,3.1rem);letter-spacing:-.065em;line-height:1.15}
+.intro p{margin-top:12px;color:var(--muted);font-size:.95rem}.counts{font-size:.78rem;color:var(--cyan);white-space:nowrap;padding:6px 9px;border:1px solid #355350;border-radius:4px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.viewer-head,.viewer-foot{padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewer-head h2{font-size:.95rem}.viewer-head button,.presets button{padding:6px 9px;border:1px solid #415466;border-radius:4px;background:#1c2936;color:#dbe9f4;font-size:.78rem}
+.viewer-head button:hover,.presets button:hover{border-color:var(--cyan)}
+#viewport{height:clamp(320px,57vh,660px);position:relative;background:radial-gradient(ellipse at 45% 35%,#253345,#111923 76%);overflow:hidden}
+#viewport canvas{display:block;touch-action:none}#viewport p{position:absolute;top:16px;left:16px;color:var(--muted);z-index:1}
+.viewer-foot{color:var(--muted);font-size:.78rem;border-top:1px solid var(--line)}#selection{color:var(--cyan);overflow-wrap:anywhere}
+form{display:grid;gap:8px;padding:16px}label{color:var(--muted);font-size:.79rem;font-weight:600}
+select,textarea{width:100%;background:#111923;border:1px solid #425264;border-radius:5px;color:#eef4f9;padding:9px 10px;font-size:.88rem}
+textarea{resize:vertical;min-height:63px}label[for="question"]{margin-top:4px}.presets{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 5px}
+#submit{display:flex;justify-content:space-between;padding:10px 12px;border:0;border-radius:5px;background:var(--cyan);color:#102729;font-weight:750;font-size:.88rem}
+#submit:hover{background:#a5f6e8}button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#result{border-top:1px solid var(--line);padding:16px;overflow-wrap:anywhere}
+#result h2{font-size:.8rem;color:var(--cyan);margin-bottom:7px}#result h3{font-size:.83rem;margin:16px 0 6px}
+.answer{font-size:1rem;line-height:1.5}.meta{font-size:.74rem;color:var(--muted);margin-top:7px}.error{color:#ffb49d}
+table{width:100%;border-collapse:collapse;font-size:.78rem;margin:8px 0 0}th,td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}th:not(:first-child),td:not(:first-child){text-align:right;white-space:nowrap}
+.conflict{color:#ffb49d}.focus-row td{color:var(--cyan)}.focus-row .conflict{color:#ffb49d}
+details{margin-top:12px;font-size:.82rem}summary{cursor:pointer;color:#dce8f1;padding:4px 0}.record{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.5}
+.record small{color:var(--muted);display:block;margin-top:4px}.record p{margin-top:4px}.record strong{font-size:.82rem}
+@media(max-width:880px){.workspace{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.topbar{gap:9px}#viewport{height:clamp(270px,50vh,490px)}}
+@media(max-width:460px){main{padding:14px}.topbar{padding:12px 14px}.topbar a{font-size:.73rem}.topbar span{font-size:.75rem}.viewer-foot{font-size:.72rem}}

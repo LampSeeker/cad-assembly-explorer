@@ -1,0 +1,3 @@
+numpy==2.4.6
+python-fcl==0.7.0.11
+rdflib==7.6.0
